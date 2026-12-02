@@ -92,10 +92,8 @@ app.post('/api/v1/image', dailyImageLimiter);
 
 app.use('/api/v1/image', imageLimiter, imageRoutes);
 
-app.get('/', async (req, res) => {
-  res.status(200).json({
-    message: 'Hello from Artofficial API!',
-  });
+app.get('/', (req, res) => {
+  res.redirect(301, 'https://www.artofficial.fun');
 });
 
 const startServer = async () => {
