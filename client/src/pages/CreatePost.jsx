@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { getRandomPrompt } from '../utils';
 import { FormField, ModelSelector, PromptGuide } from '../components';
-import { GUIDED_MODELS } from '../components/PromptGuide';
+import { GUIDED_MODELS } from '../content/guides';
 import { IMAGE_MODELS } from '../constants';
 
 const Loader = React.lazy(() => import('../components/Loader'));

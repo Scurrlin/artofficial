@@ -48,6 +48,7 @@ router.route('/stats').get(async (req, res) => {
     statsCache = { data: response, timestamp: now };
     res.status(200).json(response);
   } catch (err) {
+    console.error('Error fetching stats:', err);
     res.status(500).json({ success: false, message: 'Fetching stats failed' });
   }
 });
@@ -63,6 +64,7 @@ router.route('/').get(async (req, res) => {
     postsCache = { data: response, timestamp: now };
     res.status(200).json(response);
   } catch (err) {
+    console.error('Error fetching posts:', err);
     res.status(500).json({ success: false, message: 'Fetching posts failed, please try again' });
   }
 });
