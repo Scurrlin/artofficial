@@ -51,7 +51,10 @@ const ModelSelector = ({ selectedModel, onChange, disabled }) => {
                 src={model.iconLogo}
                 alt={model.label}
                 className="w-7 h-7"
-                style={isSelected ? undefined : { filter: 'brightness(0)' }}
+                style={{
+                  filter: isSelected ? undefined : 'brightness(0)',
+                  transform: model.iconScale ? `scale(${model.iconScale})` : undefined,
+                }}
               />
             </button>
           );

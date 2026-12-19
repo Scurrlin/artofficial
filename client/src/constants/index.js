@@ -4,14 +4,16 @@ export const IMAGE_MODELS = [
     label: 'DALL-E 3',
     generatable: false,
     iconLogo: '/brand-logos/openAI.svg',
-    statIconClass: 'w-12 h-12',
+    statIconClass: 'w-8 h-8',
+    iconScale: 1.125, // the OpenAI knot is thin line work, so it reads smaller than the solid G at the same size
   },
   {
     id: 'gpt-image-1.5',
     label: 'Gpt Image 1.5',
     generatable: false,
     iconLogo: '/brand-logos/openAI.svg',
-    statIconClass: 'w-12 h-12',
+    statIconClass: 'w-8 h-8',
+    iconScale: 1.125,
   },
   {
     id: 'nano-banana-2',
@@ -35,7 +37,8 @@ export const IMAGE_MODELS = [
     promptTip: 'Choose what to change and what to keep between drafts to prevent iterative drift',
     textLogo: '/brand-logos/OpenAI-text.svg',
     iconLogo: '/brand-logos/openAI.svg',
-    statIconClass: 'w-12 h-12',
+    statIconClass: 'w-8 h-8',
+    iconScale: 1.125,
   },
   {
     id: 'nano-banana-3',

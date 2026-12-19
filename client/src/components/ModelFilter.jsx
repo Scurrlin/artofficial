@@ -7,15 +7,16 @@ const iconSize = (statIconClass = 'w-12') => Number(statIconClass.match(/w-(\d+)
 // Brands in the order they first appear in IMAGE_MODELS (OpenAI, Google, BFL), keyed by logo.
 const BRAND_ORDER = [...new Set(IMAGE_MODELS.map((m) => m.iconLogo))];
 
-// Layout steps, measured against the chip widths:
-// ≥1344px one full-width row · below that, wrap inside the search bar's 700px (two rows, then three)
-// · <470px compact chips keep three rows · <390px logos hide so three rows still fit.
-const Chip = ({ active, onClick, label, count, iconLogo, iconPx }) => (
+// Layout steps, measured against the chip widths and the space the chips actually get (container
+// queries, so a visible scrollbar can't open an in-between layout):
+// ≥1264px one full-width row · ≥640px two rows inside the search bar's 700px · below that, a 560px cap
+// jumps straight to three rows (3 · 2 · 3) · <448px compact chips keep three rows · <368px logos hide.
+const Chip = ({ active, onClick, label, count, iconLogo, iconPx, iconScale }) => (
   <button
     type="button"
     onClick={onClick}
     aria-pressed={active}
-    className={`inline-flex items-center gap-1 min-[470px]:gap-2 rounded-lg px-2 min-[470px]:px-3 py-1.5 text-xs min-[470px]:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+    className={`inline-flex items-center gap-1 @min-[448px]:gap-1.5 rounded-lg px-2 @min-[448px]:px-2.5 py-1.5 text-xs @min-[448px]:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
       active ? 'bg-[#10131f] text-white' : 'bg-white/70 text-[#10131f] hover:bg-white'
     }`}
   >
@@ -24,11 +25,12 @@ const Chip = ({ active, onClick, label, count, iconLogo, iconPx }) => (
         src={iconLogo}
         alt=""
         aria-hidden="true"
-        className={`hidden min-[390px]:block w-[calc(var(--icon)*0.8)] h-[calc(var(--icon)*0.8)] min-[470px]:w-(--icon) min-[470px]:h-(--icon) ${active ? '' : 'invert'}`}
-        style={{ '--icon': `${iconPx}px` }}
+        className={`hidden @min-[368px]:block w-[calc(var(--icon)*0.8)] h-[calc(var(--icon)*0.8)] @min-[448px]:w-(--icon) @min-[448px]:h-(--icon) ${active ? '' : 'invert'}`}
+        style={{ '--icon': `${iconPx}px`, transform: iconScale ? `scale(${iconScale})` : undefined }}
       />
     )}
     {label}
+    <span aria-hidden="true">|</span>
     <span className="tabular-nums">{count.toLocaleString()}</span>
   </button>
 );
@@ -46,23 +48,26 @@ const ModelFilter = ({ posts, value, onChange }) => {
   );
 
   return (
-    <div
-      role="group"
-      aria-label="Filter by model"
-      className="mx-auto flex flex-wrap justify-center gap-1.5 min-[470px]:gap-2 max-w-[700px] min-[1344px]:max-w-none"
-    >
-      <Chip active={!value} onClick={() => onChange(null)} label="All" count={posts.length} />
-      {models.map((m) => (
-        <Chip
-          key={m.id}
-          active={value === m.id}
-          onClick={() => onChange(value === m.id ? null : m.id)}
-          label={m.label}
-          count={counts[m.id] || 0}
-          iconLogo={m.iconLogo}
-          iconPx={iconSize(m.statIconClass)}
-        />
-      ))}
+    <div className="@container">
+      <div
+        role="group"
+        aria-label="Filter by model"
+        className="mx-auto flex flex-wrap justify-center gap-1.5 @min-[448px]:gap-2 max-w-[560px] @min-[640px]:max-w-[700px] @min-[1264px]:max-w-none"
+      >
+        <Chip active={!value} onClick={() => onChange(null)} label="All" count={posts.length} />
+        {models.map((m) => (
+          <Chip
+            key={m.id}
+            active={value === m.id}
+            onClick={() => onChange(value === m.id ? null : m.id)}
+            label={m.label}
+            count={counts[m.id] || 0}
+            iconLogo={m.iconLogo}
+            iconPx={iconSize(m.statIconClass)}
+            iconScale={m.iconScale}
+          />
+        ))}
+      </div>
     </div>
   );
 };
