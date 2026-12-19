@@ -8,751 +8,759 @@ import {
   GuideAccordionGroup,
   GuideAccordion,
   GuideCallout,
-  ColorSwatch,
   GuideCodeBlock,
   GuideImage,
 } from '../../components/guide';
 
-const IMG = 'https://res.cloudinary.com/dc8nheiuw/image/upload/guides/flux';
+const CDN = 'https://res.cloudinary.com/dc8nheiuw/image/upload/guides/flux-3-1';
+const img = (file) => `${CDN}/${file}`;
+
+const SOURCE_URL = 'https://docs.bfl.ai/guides/prompting_summary';
+
+const PROSE = 'prose prose-lg prose-invert max-w-none prose-headings:text-white prose-p:text-white/80 prose-strong:text-white prose-code:bg-white/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-sm prose-code:text-white/90 prose-code:before:content-none prose-code:after:content-none prose-pre:bg-white/10 prose-pre:text-white/90 prose-a:text-[#6dadeb] prose-blockquote:border-[#6dadeb] prose-blockquote:text-white/70 prose-hr:border-white/20 prose-li:text-white/80 prose-th:text-white/90 prose-td:text-white/70 prose-thead:border-white/20 prose-tr:border-white/10';
+
+/* ── Data ─────────────────────────────────────────────────────────── */
+
+const PHOTO_STYLES = [
+  {
+    title: 'Modern photorealism',
+    file: 'modern-photorealism.webp',
+    ratio: '1600 / 1060',
+    alt: 'Soaking-wet tiger cub sheltering under a banana leaf in a rainy jungle',
+    prompt: 'Close-up wildlife photo of a drenched tiger cub sheltering under a wide banana leaf in a rainy jungle. Raindrops bead along the leaf edge, wet fur clumps around the eyes and muzzle, soft canopy light falls on the face, and the deeper foliage drops out of focus.',
+  },
+  {
+    title: '2000s digicam',
+    file: '2000s-digicam.webp',
+    ratio: '1600 / 898',
+    alt: 'Sloth at a busy street table in Bangkok at night, lit by direct flash',
+    prompt: 'A sloth out for drinks on a lively Bangkok street at night, partygoers fading into the background, shot like a 2000s point-and-shoot digicam.',
+  },
+  {
+    title: '80s vintage',
+    file: '80s-vintage.webp',
+    ratio: '1600 / 898',
+    alt: 'Baby penguins bouncing in a trampoline park in faded 1980s colors',
+    prompt: 'Baby penguins having the best day ever at a trampoline park, as an 80s vintage photo.',
+  },
+  {
+    title: 'Analog photography',
+    file: 'analog-photography.webp',
+    ratio: '1600 / 898',
+    alt: 'Faded, creased print of a family of five outside a wooden farmhouse',
+    prompt: 'A faded, creased early-2000s family photo: five people standing stiffly in front of a modest wooden farmhouse.',
+  },
+];
+
+const LIGHTING = [
+  {
+    title: 'Portrait',
+    pairs: [
+      ['rembrandt-lighting.jpg', 'Rembrandt: a 45° key light leaves a triangle of light on the shadowed cheek'],
+      ['split-lighting.png', 'Split: a hard 90° side light lights exactly half the face'],
+    ],
+  },
+  {
+    title: 'Environmental',
+    pairs: [
+      ['window-light.jpg', 'Window light: soft and even'],
+      ['golden-hour.jpg', 'Golden hour: warm and low'],
+      ['blue-hour.jpg', 'Blue hour: cool and moody'],
+      ['overhead-artificial-light.jpg', 'Overhead artificial: harsh and dramatic'],
+    ],
+  },
+  {
+    title: 'Cinematic',
+    pairs: [
+      ['chiaroscuro.jpg', 'Chiaroscuro: one desk lamp, deep contrast, film-noir drama'],
+      ['practical-lighting.jpg', 'Practical: visible neon signs and LED strips light the scene'],
+    ],
+  },
+];
+
+const LAYOUT_TEXT = [
+  {
+    title: 'Tokyo poster',
+    file: 'tokyo-poster.jpg',
+    ratio: '927 / 1400',
+    alt: 'Flat anime-style poster with large red vertical Japanese text, a red seal, and a small caption',
+    note: 'Five text blocks, each with its own box: two vertical red brush-style headlines, a hanko-style seal, a yellow sans-serif line, and small white print. A "\\n" inside a quote forces a line break, and "arranged vertically" sets the reading direction.',
+  },
+  {
+    title: 'Title over a photo',
+    file: 'title-over-a-photo.jpg',
+    ratio: '1050 / 1400',
+    alt: 'Twilight photo of a glowing dome by the sea with a thin cream serif title in the sky',
+    note: 'One thin box across the empty sky holds the title in a light cream serif, so the words sit above the scene instead of over the subject.',
+  },
+  {
+    title: 'Bilingual panels',
+    file: 'bilingual-stamp-panels.jpg',
+    ratio: '1050 / 1400',
+    alt: 'Two ukiyo-e stamp panels with white English and Japanese text at the top, middle, and bottom',
+    note: 'Five lines of English and Japanese, one box each, all sharing the same type description. The caption says which panel and which band each line belongs in. Use this pattern for any long run of text.',
+  },
+  {
+    title: 'Signage',
+    file: 'cabin-sauna.jpg',
+    ratio: '1400 / 927',
+    alt: 'Forest photo with chartreuse signs reading Cabin and Sauna with arrows',
+    note: 'Each sign box describes the arrow and its direction together with the word, because graphics that belong to text should live in the same box.',
+  },
+];
+
+const PLAIN_TEXT = [
+  {
+    title: 'Neon sign',
+    file: 'neon-sign.png',
+    ratio: '1600 / 895',
+    alt: 'Sushi restaurant entrance with OPEN in red neon above the door',
+    prompt: 'The entrance of a sushi restaurant, with the word "OPEN" in red neon letters above the door.',
+  },
+  {
+    title: 'Retro poster',
+    file: 'retro-poster.png',
+    ratio: '1456 / 1920',
+    alt: 'Groovy 70s poster with bold red and pink lettering on cream',
+    prompt: 'A groovy 70s-style poster reading "If you love me let me sleep" in chunky deep-red and warm-pink type on a cream background, with an orange doodle around the words and a playful drop shadow.',
+  },
+];
+
+// Every example in the catalog is an edit of a single input image.
+const EDIT_TYPES = [
+  {
+    title: 'Background replacement',
+    intro: 'Keep the subject and change what surrounds it. Describe the new setting and its light so the subject sits in it naturally.',
+    examples: [
+      { title: 'Can on a black surface', model: 'FLUX.2', name: 'can-on-a-black-surface', before: 'jpg', after: 'png', ratio: '1440 / 944', prompt: 'Set this can on a glossy, minimal black surface against a black backdrop.' },
+      { title: 'Bottle in strawberries', model: 'FLUX 3', name: 'bottle-in-strawberries', before: 'jpg', after: 'webp', ratio: '1 / 1', prompt: 'High-end studio product shot of this bottle standing in a heap of fresh, wet strawberries on a white background.' },
+      { title: 'Scene replacement', model: 'FLUX.2', name: 'scene-replacement', before: 'png', after: 'png', ratio: '752 / 1360', prompt: 'Swap the background for a warm, cozy home interior.' },
+    ],
+  },
+  {
+    title: 'Style transfer',
+    intro: 'Change the medium, from photo to painting or illustration to photograph. Say what must keep its shape, such as "keep the proportions and layout exactly as drawn."',
+    examples: [
+      { title: 'Photo to oil painting', model: 'FLUX.2', name: 'photo-to-oil-painting', before: 'png', after: 'png', ratio: '656 / 736', prompt: 'Repaint this photo as an oil painting with thick, textured brushstrokes.' },
+      { title: 'Illustration to photograph', model: 'FLUX.2', name: 'illustration-to-photorealism', before: 'jpg', after: 'png', ratio: '992 / 624', prompt: 'Turn the architectural illustration in image 1 into a real house: natural light, real wood, stone, and glass, believable landscaping and shadows. Keep the proportions and layout exactly as drawn.' },
+      { title: 'Reskin to a mountain vista', model: 'FLUX.2', name: 'reskin-to-mountain-vista', before: 'jpg', after: 'jpg', ratio: '624 / 1104', prompt: 'Re-skin this artwork as a realistic mountain vista.' },
+    ],
+  },
+  {
+    title: 'Object manipulation',
+    intro: 'Add, remove, or swap objects. Name exactly what changes and what stays. When several similar objects match, point at the right one by position.',
+    examples: [
+      { title: 'Remove an object', model: 'FLUX.2', name: 'remove-object', before: 'jpg', after: 'png', ratio: '1440 / 960', prompt: 'Take away all of the sprinkles and leave everything else as it is.' },
+      { title: 'Replace an object', model: 'FLUX.2', name: 'replace-object', before: 'png', after: 'png', ratio: '496 / 736', prompt: 'Swap the flower in image 1 for a slice of lemon.' },
+      { title: 'Add an object', model: 'FLUX.2', name: 'add-object', before: 'png', after: 'png', ratio: '496 / 736', prompt: 'Add a few small goblins scaling the right-hand wall of the gorge.' },
+      { title: 'Replace the subject', model: 'FLUX.2', name: 'replace-subject', before: 'png', after: 'png', ratio: '1440 / 960', prompt: 'Put a polar bear, without headphones, where the DJ is standing.' },
+      { title: 'Selective replacement', model: 'FLUX.2', name: 'selective-replacement', before: 'png', after: 'png', ratio: '1 / 1', prompt: 'In the jar on the far right only, swap the cherries for multicolored sprinkles. Leave everything else unchanged.' },
+      { title: 'Remove vegetation', model: 'FLUX.2', name: 'remove-vegetation', before: 'jpg', after: 'png', ratio: '1072 / 1920', prompt: 'Strip the moss and plants from the statues so only bare stone remains, showing fine cracks and natural weathering.' },
+      { title: 'Bike to horse', model: 'FLUX.2', name: 'object-swap-bike-to-horse', before: 'jpg', after: 'jpg', ratio: '752 / 944', prompt: 'Swap the motorcycle for a black horse rearing up.' },
+      { title: 'Feathers to petals', model: 'FLUX.2', name: 'element-replacement-feathers-t', before: 'jpg', after: 'jpg', ratio: '688 / 1024', prompt: 'Turn every feather into a rose petal.' },
+    ],
+  },
+  {
+    title: 'Color and material',
+    intro: 'Recolor specific parts or change what something is made of. Use a hex code for an exact color, tie it to one named part, and check the result.',
+    examples: [
+      { title: 'Recolor with hex codes', model: 'FLUX 3', name: 'recolor-with-hex-codes', before: 'png', after: 'webp', ratio: '1060 / 1600', prompt: "Recolor only the cow's fur: white patches become muted teal #8bc4bb and black patches become red-orange #de4528. Keep the patch shapes, fur texture, shadows, and pose. Leave the pink muzzle, eyes, collar, ear tag, hooves, and the whole pasture exactly as they are." },
+      { title: 'Silver butterfly', model: 'FLUX.2', name: 'material-transformation-silver', before: 'png', after: 'png', ratio: '960 / 1440', prompt: 'Make the butterfly out of polished silver.' },
+      { title: 'Ice butterfly', model: 'FLUX 3', name: 'material-transformation-ice', before: 'png', after: 'webp', ratio: '1060 / 1600', prompt: "Change only the butterfly's material to clear ice, with faint internal fractures and small melt-water droplets, and the blue sky showing through the wings. Keep its shape, antennae, legs, position, and the cloudy background." },
+    ],
+  },
+  {
+    title: 'Lighting, weather, and season',
+    intro: 'A short, plain instruction is usually enough to change the time of day, season, or weather.',
+    examples: [
+      { title: 'Night in a mountain village', model: 'FLUX.2', name: 'time-of-day-night-mountain-vil', before: 'png', after: 'jpg', ratio: '1549 / 1033', prompt: 'Make it night.' },
+      { title: 'Summer to winter', model: 'FLUX.2', name: 'season-change-winter', before: 'png', after: 'png', ratio: '1440 / 816', prompt: 'Make this winter.' },
+      { title: 'Night on a salt flat', model: 'FLUX.2', name: 'time-of-day-night-car-on-a-sal', before: 'png', after: 'png', ratio: '1440 / 1008', prompt: 'Make it night.' },
+      { title: 'Warm autumn light', model: 'FLUX.2', name: 'lighting-and-color-mood', before: 'png', after: 'png', ratio: '592 / 736', prompt: 'Relight the scene with warm sunlight and autumn colors throughout.' },
+    ],
+  },
+  {
+    title: 'Text editing',
+    intro: 'Add or change words in an image. Quote the exact text and say where it goes and how it should look.',
+    examples: [
+      { title: 'Handwriting on a photo', model: 'FLUX.2', name: 'handwritten-text-on-a-photo', before: 'png', after: 'png', ratio: '624 / 736', prompt: 'Across the top polaroid, write "2020 <3" diagonally in pink handwritten marker.' },
+      { title: 'Simple text swap', model: 'FLUX.2', name: 'simple-text-replacement', before: 'jpg', after: 'png', ratio: '944 / 1440', prompt: 'Change the text to "Flux.2".' },
+      { title: 'Neon sign wording', model: 'FLUX 3', name: 'neon-sign-text', before: 'png', after: 'webp', ratio: '1600 / 1060', prompt: 'Change only the words on the neon sign to "zum Schlappen", with a lowercase "zum" and a capital S, drawn as continuous neon tubing. Keep the sign\'s position, mounting, glow color, perspective, and the night street around it.' },
+      { title: 'New sign plus a scene change', model: 'FLUX.2', name: 'sign-replacement-scene-edit', before: 'png', after: 'png', ratio: '752 / 1440', prompt: 'Swap the shop sign for a red-orange neon sign reading "Night Bloom", and add a green traffic light on the left of the frame.' },
+      { title: 'Ad from a photo', model: 'FLUX.2', name: 'ad-creation-with-text-overlay', before: 'png', after: 'png', ratio: '496 / 736', prompt: 'Turn this photo into an ad: put "Black Friday hasta -50%" on the right without covering the clothes, and add a button that says "Take me there".' },
+    ],
+  },
+  {
+    title: 'Try-on and clothing',
+    intro: 'Change outfits, add accessories, or recolor garments for fashion and e-commerce.',
+    examples: [
+      { title: 'Outfit change', model: 'FLUX 3', name: 'outfit-change', before: 'jpg', after: 'webp', ratio: '1060 / 1600', prompt: 'Dress the woman in a bold fuchsia dress and set her against a green studio gradient.' },
+      { title: 'Accessories in hex colors', model: 'FLUX.2', name: 'add-accessories-with-hex-color', before: 'png', after: 'png', ratio: '496 / 736', prompt: 'Give her a short fluffy jacket in #778899 and a matching fluffy hat in #98AFC7. Keep her pose.' },
+      { title: 'Recolor a lace dress', model: 'FLUX.2', name: 'dress-recoloring-with-detail-p', before: 'jpg', after: 'png', ratio: '960 / 1440', prompt: "Recolor the lace wedding dress sky blue (#87CEEB) but keep all the lace embroidery white and visible, along with the fabric's texture, sheerness, highlights, and folds." },
+    ],
+  },
+  {
+    title: 'Pose and expression',
+    intro: 'Adjust where a subject looks, how they stand, or fix a detail like closed eyes.',
+    examples: [
+      { title: 'Open the eyes', model: 'FLUX 3', name: 'eye-detail-correction', before: 'jpg', after: 'webp', ratio: '1 / 1', prompt: "Open the owl's eyes naturally, with its own iris color, round dark pupils, and small reflections that match the light. Keep its head position, feathers, pose, and the rest of the scene." },
+      { title: 'Change the gaze', model: 'FLUX.2', name: 'gaze-direction', before: 'png', after: 'png', ratio: '1120 / 736', prompt: 'Have the woman look straight at the camera.' },
+      { title: 'Change the pose', model: 'FLUX.2', name: 'pose-change', before: 'png', after: 'png', ratio: '1072 / 1920', prompt: 'Put the woman in a model-style pose.' },
+    ],
+  },
+];
+
+/* ── Small helpers ────────────────────────────────────────────────── */
+
+const Pair = ({ before, after, ratio, beforeCaption = 'Before', afterCaption = 'After', alt }) => (
+  <GuideColumns cols={2}>
+    <GuideFrame caption={beforeCaption}>
+      <GuideImage className="w-full" src={before} alt={`${alt}: before`} aspectRatio={ratio} />
+    </GuideFrame>
+    <GuideFrame caption={afterCaption}>
+      <GuideImage className="w-full" src={after} alt={`${alt}: after`} aspectRatio={ratio} />
+    </GuideFrame>
+  </GuideColumns>
+);
+
+const EditExample = ({ example }) => (
+  <>
+    <Pair
+      before={img(`${example.name}-before.${example.before}`)}
+      after={img(`${example.name}-after.${example.after}`)}
+      ratio={example.ratio}
+      afterCaption={`After (${example.model} example)`}
+      alt={example.title}
+    />
+    <GuidePrompt description={example.prompt} />
+  </>
+);
+
+/* ── Guide ────────────────────────────────────────────────────────── */
 
 const FluxGuide = () => (
-  <article className="prose prose-lg prose-invert max-w-none prose-headings:text-white prose-p:text-white/80 prose-strong:text-white prose-code:bg-white/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-sm prose-code:text-white/90 prose-code:before:content-none prose-code:after:content-none prose-pre:bg-white/10 prose-pre:text-white/90 prose-a:text-[#6dadeb] prose-blockquote:border-[#6dadeb] prose-blockquote:text-white/70 prose-hr:border-white/20 prose-li:text-white/80 prose-th:text-white/90 prose-td:text-white/70 prose-thead:border-white/20 prose-tr:border-white/10">
-    <h1 className="gradient-knockout">FLUX.2 Prompting Guide</h1>
-    <p><em>Master FLUX.2 [pro] &amp; [max] prompting for photorealism, typography, precise colors, and advanced techniques</em></p>
-
-    <GuideCallout variant="info">
-      <strong>No negative prompts:</strong> FLUX.2 does not support negative prompts. Focus on describing what you want, not what you don&rsquo;t want.
-    </GuideCallout>
-
-    {/* ──────────────── Prompt Structure ──────────────── */}
-    <h2>Prompt Structure</h2>
-    <p>Use this framework for consistent results: <strong>Subject + Action + Style + Context</strong></p>
-    <ul>
-      <li><strong>Subject</strong>: The main focus (person, object, character)</li>
-      <li><strong>Action</strong>: What the subject is doing or their pose</li>
-      <li><strong>Style</strong>: Artistic approach, medium, or aesthetic</li>
-      <li><strong>Context</strong>: Setting, lighting, time, mood, or atmospheric conditions</li>
-    </ul>
-
-    <GuideTabs>
-      <GuideTab title="Example 1">
-        <GuideFrame>
-          <GuideImage className="w-full" src={`${IMG}/black-cat-watermelon.png`} alt="Black cat behind watermelon slice" aspectRatio="59 / 33" />
-        </GuideFrame>
-        <GuidePrompt description="Black cat hiding behind a watermelon slice, professional studio shot, bright red and turquoise background with summer mystery vibe" />
-      </GuideTab>
-
-      <GuideTab title="Example 2">
-        <GuideFrame>
-          <GuideImage className="w-full" src={`${IMG}/dog-towel-bath.png`} alt="Dog wrapped in towel after bath" aspectRatio="59 / 33" />
-        </GuideFrame>
-        <GuidePrompt description="Dog wrapped in white towel after bath, photographed with direct flash and high exposure, fur wet details sharply visible, editorial raw portrait, cinematic harsh flash lighting, intimate humorous documentary style" />
-      </GuideTab>
-
-      <GuideTab title="Example 3">
-        <GuideFrame>
-          <GuideImage className="w-full" src={`${IMG}/red-propeller-plane-jungle.png`} alt="Red propeller plane in jungle" aspectRatio="59 / 33" />
-        </GuideFrame>
-        <GuidePrompt description="A small red propeller plane banking sharply between massive jungle trees in a bright anime style, with midday sun illuminating lush green foliage and waterfalls cascading in the background." />
-      </GuideTab>
-
-      <GuideTab title="Example 4">
-        <GuideFrame>
-          <GuideImage className="w-full" src={`${IMG}/businessman-beach-woodblock.png`} alt="Businessman at beach in woodblock print style" aspectRatio="59 / 33" />
-        </GuideFrame>
-        <GuidePrompt description="A businessman in a charcoal grey suit resting his arms on a bamboo railing at a secluded beach in the Philippines, cigarette glowing between his lips, illustrated in a vintage Japanese woodblock print style with soft pastel tones, calm turquoise waters, and a hazy afternoon sky." />
-      </GuideTab>
-    </GuideTabs>
-
-    <p>Word order matters &mdash; FLUX.2 pays more attention to what comes first. Put your most important elements at the beginning:</p>
-    <p><strong>Priority order</strong>: Main subject &rarr; Key action &rarr; Critical style &rarr; Essential context &rarr; Secondary details</p>
-    <p><strong>Prompt length guidance</strong>:</p>
-    <ul>
-      <li><strong>Short (10&ndash;30 words)</strong>: Quick concepts and style exploration</li>
-      <li><strong>Medium (30&ndash;80 words)</strong>: Usually ideal for most projects</li>
-      <li><strong>Long (80+ words)</strong>: Complex scenes requiring detailed specifications</li>
-    </ul>
-
-    {/* ──────────────── Photorealistic Styles ──────────────── */}
-    <h2>Photorealistic Styles</h2>
-    <p>FLUX.2 generates photorealistic images from simple, natural language prompts. Reference specific eras, cameras, and techniques for distinctive looks.</p>
-
-    <h3>Style Reference Guide</h3>
-    <table>
-      <thead>
-        <tr><th>Style</th><th>Key Descriptors</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>Modern Digital</strong></td><td>&ldquo;shot on Sony A7IV, clean sharp, high dynamic range&rdquo;</td></tr>
-        <tr><td><strong>2000s Digicam</strong></td><td>&ldquo;early digital camera, slight noise, flash photography, candid, 2000s digicam style&rdquo;</td></tr>
-        <tr><td><strong>80s Vintage</strong></td><td>&ldquo;film grain, warm color cast, soft focus, 80s vintage photo&rdquo;</td></tr>
-        <tr><td><strong>Analog Film</strong></td><td>&ldquo;shot on Kodak Portra 400, natural grain, organic colors&rdquo;</td></tr>
-      </tbody>
-    </table>
-
-    <GuideTabs>
-      <GuideTab title="Modern Photorealism">
-        <GuideFrame>
-          <GuideImage className="w-full" src={`${IMG}/tiger-cub-rainy-jungle.png`} alt="Tiger cub under banana leaf in rainy jungle" aspectRatio="83 / 47" />
-        </GuideFrame>
-        <GuidePrompt description="Soaking wet tiger cub taking shelter under a banana leaf in the rainy jungle, close up photo" />
-      </GuideTab>
-
-      <GuideTab title="2000s Digicam">
-        <GuideFrame>
-          <GuideImage className="w-full" src={`${IMG}/sloth-bangkok-digicam.png`} alt="Sloth in Bangkok nightlife, digicam style" aspectRatio="83 / 47" />
-        </GuideFrame>
-        <GuidePrompt description="Sloth out drinking in Bangkok at night in a street full of party folks, 2000s digicam style, people in the background fading" />
-      </GuideTab>
-
-      <GuideTab title="80s Vintage">
-        <GuideFrame>
-          <GuideImage className="w-full" src={`${IMG}/baby-penguins-trampoline-80s.png`} alt="Baby penguins in trampoline park, 80s vintage" aspectRatio="83 / 47" />
-        </GuideFrame>
-        <GuidePrompt description="A group of baby penguins in a trampoline park, having the time of their lives, 80s vintage photo" />
-      </GuideTab>
-
-      <GuideTab title="Analog Photography">
-        <GuideFrame>
-          <GuideImage className="w-full" src={`${IMG}/old-family-portrait.png`} alt="Old faded family portrait" aspectRatio="83 / 47" />
-        </GuideFrame>
-        <GuidePrompt description="An old faded family portrait photograph from the early 1900s showing a family of five standing stiffly in front of their modest wooden farmhouse" />
-      </GuideTab>
-    </GuideTabs>
-
-    <h3>Camera and Lens Simulation</h3>
-    <p>Be specific about camera settings for authentic results:</p>
-    <GuideCodeBlock language="text">{'Shot on Hasselblad X2D, 80mm lens, f/2.8, natural lighting'}</GuideCodeBlock>
-    <GuideCodeBlock language="text">{'Canon 5D Mark IV, 24-70mm at 35mm, golden hour, shallow depth of field'}</GuideCodeBlock>
-
-    <GuideCallout variant="tip">
-      For photorealism, specify camera models, lenses, and film stocks. &ldquo;Shot on Fujifilm X-T5, 35mm f/1.4&rdquo; produces more authentic results than just &ldquo;professional photo.&rdquo;
-    </GuideCallout>
-
-    {/* ──────────────── Typography and Design ──────────────── */}
-    <h2>Typography and Design</h2>
-    <p>FLUX.2 generates clean typography, product marketing materials, and magazine layouts.</p>
-
-    <GuideTabs>
-      <GuideTab title="Product Advertisement">
-        <GuideFrame>
-          <GuideImage src={`${IMG}/phone-advertisement.png`} alt="Phone advertisement" style={{ maxWidth: 420, margin: '0 auto', display: 'block' }} aspectRatio="91 / 120" />
-        </GuideFrame>
-        <GuidePrompt description="Samsung Galaxy S25 Ultra product advertisement, 'Ultra-strong titanium' headline, 'Shielded in a strong titanium frame, your Galaxy S25 Ultra always stays protected' subtext, close-up of phone edge showing titanium frame, dark gradient background, clean minimalist tech aesthetic, professional product photography" />
-      </GuideTab>
-
-      <GuideTab title="Magazine Cover">
-        <GuideFrame>
-          <GuideImage src={`${IMG}/womens-health-cover.jpg`} alt="Women's Health magazine cover" style={{ maxWidth: 420, margin: '0 auto', display: 'block' }} aspectRatio="91 / 120" />
-        </GuideFrame>
-        <GuidePrompt description="Women's Health magazine cover, April 2025 issue, 'Spring forward' headline, woman in green outfit sitting on orange blocks, white sneakers, 'Covid: five years on' feature text, '15 skincare habits' callout, professional editorial photography, magazine layout with multiple text elements" />
-      </GuideTab>
-
-      <GuideTab title="White Paper Poster">
-        <GuideFrame>
-          <GuideImage src={`${IMG}/white-paper-avocado.png`} alt="White paper poster with avocado quote" style={{ maxWidth: 420, margin: '0 auto', display: 'block' }} aspectRatio="91 / 120" />
-        </GuideFrame>
-        <GuidePrompt description={'A White Paper with the Text "Crazy to think all this started with an Avocado." and a really bad drawing with diffusion artifacts of a avocado'} />
-      </GuideTab>
-
-      <GuideTab title="Groovy Retro Poster">
-        <GuideFrame>
-          <GuideImage src={`${IMG}/groovy-retro-poster.png`} alt="Groovy retro poster with sleep quote" style={{ maxWidth: 420, margin: '0 auto', display: 'block' }} aspectRatio="91 / 120" />
-        </GuideFrame>
-        <GuidePrompt description={'Groovy retro poster with the quote "If you love me let me sleep". Bold 70s typography in deep red and warm pink tones. Cream background and bold orange doodle around the text. Funky layout with playful shadow. Style: bold vintage aesthetic, dopamine decor'} />
-      </GuideTab>
-    </GuideTabs>
-
-    <h3>Text Rendering Tips</h3>
-    <p>FLUX.2 can generate readable text when you describe it clearly:</p>
-    <ul>
-      <li><strong>Use quotation marks</strong>: <em>&ldquo;The text &lsquo;OPEN&rsquo; appears in red neon letters above the door&rdquo;</em></li>
-      <li><strong>Specify placement</strong>: Where text appears relative to other elements</li>
-      <li><strong>Describe style</strong>: &ldquo;elegant serif typography&rdquo;, &ldquo;bold industrial lettering&rdquo;, &ldquo;handwritten script&rdquo;</li>
-      <li><strong>Font size</strong>: &ldquo;large headline text&rdquo;, &ldquo;small body copy&rdquo;, &ldquo;medium subheading&rdquo;</li>
-      <li><strong>Color</strong>: Use hex codes for brand text: <em>&ldquo;The logo text &lsquo;ACME&rsquo; in color #FF5733&rdquo;</em></li>
-    </ul>
-
-    <GuideTabs>
-      <GuideTab title="Quotation marks">
-        <GuideFrame>
-          <GuideImage className="w-full" src={`${IMG}/open-neon-sign.png`} alt="'Open' neon sign" aspectRatio="59 / 33" />
-        </GuideFrame>
-        <GuidePrompt description="A Entry of a Sushi Restaurant, The text 'OPEN' appears in red neon letters above the door" />
-      </GuideTab>
-
-      <GuideTab title="Specify placement">
-        <GuideColumns cols={2}>
-          <GuideFrame caption="Before">
-            <GuideImage className="w-full" src={`${IMG}/magazine-cover-before.jpg`} alt="Women's Health magazine cover" aspectRatio="487 / 365" />
-          </GuideFrame>
-          <GuideFrame caption="After">
-            <GuideImage className="w-full" src={`${IMG}/magazine-cover-after-text.jpg`} alt="Women's Health magazine cover with added text" aspectRatio="90 / 67" />
-          </GuideFrame>
-        </GuideColumns>
-        <GuidePrompt description={'Add the text "By Black Forest Labs" below the main text in the middle of the book'} />
-      </GuideTab>
-
-      <GuideTab title="Describe style">
-        <GuideColumns cols={2}>
-          <GuideFrame caption="Before">
-            <GuideImage className="w-full" src={`${IMG}/womens-health-cover.jpg`} alt="Women's Health magazine cover" aspectRatio="91 / 120" />
-          </GuideFrame>
-          <GuideFrame caption="After">
-            <GuideImage className="w-full" src={`${IMG}/magazine-cover-after-style.jpg`} alt="Women's Health magazine cover with added text" aspectRatio="34 / 45" />
-          </GuideFrame>
-        </GuideColumns>
-        <GuidePrompt description={'Add the text "Black Forest Labs" in vibrant coral/orange, positioned center, ultra-bold decorative serif font, slight vintage poster feel.'} />
-      </GuideTab>
-    </GuideTabs>
-
-    {/* ──────────────── HEX Color Code Prompting ──────────────── */}
-    <h2>HEX Color Code Prompting</h2>
-    <p>FLUX.2 supports precise color matching using hex codes. Useful for brand consistency and design work.</p>
-
-    <h3>Basic Syntax</h3>
-    <p>Signal hex colors with keywords like &ldquo;color&rdquo; or &ldquo;hex&rdquo; followed by the code:</p>
-
-    <GuideTabs>
-      <GuideTab title="Apple Illustration">
-        <GuideFrame maxWidth={620}>
-          <GuideImage className="w-full" src={`${IMG}/blue-apple-illustration.png`} alt="Blue apple illustration" aspectRatio="64 / 41" />
-        </GuideFrame>
-        <div className="my-2">
-          <ColorSwatch color="#0047AB" label="Apple: #0047AB" />
-        </div>
-        <GuidePrompt description="a vintage illustration of an apple in color #0047AB with a heart-shaped cutout in the middle, on a white background" />
-      </GuideTab>
-
-      <GuideTab title="Livingroom">
-        <GuideFrame maxWidth={620}>
-          <GuideImage className="w-full" src={`${IMG}/livingroom-brand-colors.png`} alt="Brand color example" aspectRatio="64 / 41" />
-        </GuideFrame>
-        <div className="my-2">
-          <ColorSwatch color="#C4725A" label="Walls: #C4725A" />
-          <ColorSwatch color="#1B6B6F" label="Sofa: #1B6B6F" />
-          <ColorSwatch color="#E8A847" label="Accent: #E8A847" />
-        </div>
-        <GuidePrompt description="A modern living room with warm terracotta walls in hex #C4725A, a large L-shaped sectional sofa in deep teal hex #1B6B6F, and golden amber hex #E8A847 accent pillows, throw blanket, and a velvet ottoman. Light oak hardwood floors, a round marble coffee table with dried pampas grass in a glass vase, floor-to-ceiling windows with sheer white curtains letting in soft afternoon light, two potted fiddle leaf figs, and an abstract painting on the main wall featuring all three accent colors. Clean minimal composition, natural daylight casting soft shadows across the room." />
-      </GuideTab>
-
-      <GuideTab title="Sunflower">
-        <GuideFrame maxWidth={620}>
-          <GuideImage className="w-full" src={`${IMG}/sunflower-hex-color.png`} alt="Sunflower with hex color prompting" aspectRatio="64 / 41" />
-        </GuideFrame>
-        <div className="my-2">
-          <ColorSwatch color="#C92695" label="Sunflower: #C92695" />
-        </div>
-        <GuidePrompt description="sunflower in color #C92695" />
-      </GuideTab>
-    </GuideTabs>
-
-    <h3>Gradient Colors</h3>
-    <p>Apply gradients by specifying start and end colors:</p>
-
-    <GuideTabs>
-      <GuideTab title="Vase Gradient">
-        <GuideFrame maxWidth={620}>
-          <GuideImage className="w-full" src={`${IMG}/vase-gradient.png`} alt="Vase with gradient colors" aspectRatio="64 / 41" />
-        </GuideFrame>
-        <div className="my-2">
-          <ColorSwatch color="#02eb3c" label="Gradient start: #02eb3c" />
-          <ColorSwatch color="#edfa3c" label="Gradient end: #edfa3c" />
-          <ColorSwatch color="#ff0088" label="Flowers: #ff0088" />
-        </div>
-        <GuidePrompt description="A vase on a table in living room, the color of the vase is a gradient, starting with color #02eb3c and finishing with color #edfa3c. The flowers inside the vase have the color #ff0088" />
-      </GuideTab>
-
-      <GuideTab title="Pillow Gradient">
-        <GuideFrame maxWidth={620}>
-          <GuideImage className="w-full" src={`${IMG}/pillow-radial-gradient.png`} alt="Round silk throw pillow with radial gradient" aspectRatio="64 / 41" />
-        </GuideFrame>
-        <div className="my-2">
-          <ColorSwatch color="#6A0DAD" label="Center: #6A0DAD" />
-          <ColorSwatch color="#FFD700" label="Edges: #FFD700" />
-        </div>
-        <GuidePrompt description="A round silk throw pillow resting on a light gray linen sofa, the fabric of the pillow shows a radial gradient from rich purple (#6A0DAD) at the center fading outward to warm gold (#FFD700) at the edges, even ambient indoor lighting, close-up perspective." />
-      </GuideTab>
-
-      <GuideTab title="Sky Gradient">
-        <GuideFrame maxWidth={620}>
-          <GuideImage className="w-full" src={`${IMG}/sky-gradient-panoramic.png`} alt="Panoramic sky with three horizontal gradient color zones" aspectRatio="64 / 41" />
-        </GuideFrame>
-        <div className="my-2">
-          <ColorSwatch color="#1B0A3E" label="Upper sky: #1B0A3E" />
-          <ColorSwatch color="#CF6A2E" label="Middle sky: #CF6A2E" />
-          <ColorSwatch color="#E8728A" label="Horizon glow: #E8728A" />
-        </div>
-        <GuidePrompt description="A wide panoramic view of a vast open sky stretching above a flat horizon line hills. The sky fills the entire frame and displays three distinct horizontal color zones blending smoothly into each other. The upper portion of the sky is deep indigo (#1B0A3E), gradually transitioning through the middle into a warm burnt amber (#CF6A2E), and the lowest section near the horizon glows in soft rose pink (#E8728A)." />
-      </GuideTab>
-    </GuideTabs>
-
-    <h3>Color in JSON Prompts</h3>
-    <p>Combine hex colors with structured prompts for maximum control:</p>
-    <GuideCodeBlock language="json">{`{
-  "scene": "Makeup flat lay on marble surface",
-  "subjects": [
-    {
-      "description": "eyeshadow palette",
-      "colors": ["#E91E63", "#9C27B0", "#673AB7", "#3F51B5"]
-    }
-  ],
-  "style": "beauty product photography",
-  "lighting": "soft diffused overhead lighting"
-}`}</GuideCodeBlock>
-
-    <GuideFrame maxWidth={620}>
-      <GuideImage className="w-full" src={`${IMG}/json-color-prompts-output.png`} alt="Color in JSON prompts example output" aspectRatio="64 / 41" />
-    </GuideFrame>
-
-    <div className="not-prose my-2">
-      <ColorSwatch color="#E91E63" />
-      <ColorSwatch color="#9C27B0" />
-      <ColorSwatch color="#673AB7" />
-      <ColorSwatch color="#3F51B5" />
-    </div>
-
-    <GuideCallout variant="warning">
-      Hex codes work best when clearly associated with specific objects. Vague references like &ldquo;use #FF0000 somewhere&rdquo; may produce inconsistent results.
-    </GuideCallout>
-
-    {/* ──────────────── Infographics ──────────────── */}
-    <h2>Infographics and Data Visualization</h2>
-    <p>FLUX.2 can generate infographics with clean typography and structured layouts.</p>
-
-    <h3>Infographic Template</h3>
-    <GuideCodeBlock language="json">{`{
-  "type": "infographic",
-  "title": "Your Main Title",
-  "subtitle": "Supporting context",
-  "sections": [
-    {
-      "heading": "Section 1",
-      "content": "Key information",
-      "visual": "icon or chart type"
-    }
-  ],
-  "color_scheme": ["#primary", "#secondary", "#accent"],
-  "style": "modern, clean, corporate"
-}`}</GuideCodeBlock>
-
-    <p><strong>Example Prompt:</strong></p>
-    <p><em>&ldquo;Create a vertical infographic about coffee consumption worldwide. Title: &lsquo;Global Coffee Culture&rsquo;. Include 3 sections with statistics, use icons for each country, color scheme #4A2C2A (brown) and #F5E6D3 (cream). Modern minimalist style with clean typography.&rdquo;</em></p>
-
-    <GuideFrame caption="Data visualization with clean typography">
-      <GuideImage className="w-full" src={`${IMG}/infographic-coffee.jpg`} alt="Infographic example" aspectRatio="1 / 1" />
-    </GuideFrame>
-
-    {/* ──────────────── Multi-Language ──────────────── */}
-    <h2>Multi-Language Prompting</h2>
-    <p>FLUX.2 understands multiple languages. Prompt in your native language for more culturally authentic results.</p>
-
-    <GuideTabs>
-      <GuideTab title="French">
-        <GuideFrame maxWidth={620}>
-          <GuideImage className="w-full" src={`${IMG}/french-normandy-market.png`} alt="French prompt: Normandy countryside food market at sunrise" aspectRatio="64 / 41" />
-        </GuideFrame>
-        <GuidePrompt description="Un marché alimentaire dans la campagne normande">
-          <em>&ldquo;Un marché alimentaire dans la campagne normande, des marchands vendent divers légumes, fruits. Lever de soleil, temps un peu brumeux&rdquo;</em>
-        </GuidePrompt>
-      </GuideTab>
-
-      <GuideTab title="Thai">
-        <GuideFrame maxWidth={620}>
-          <GuideImage className="w-full" src={`${IMG}/thai-bangkok-market.png`} alt="Thai prompt: Morning food market in rural Bangkok area" aspectRatio="64 / 41" />
-        </GuideFrame>
-        <GuidePrompt description="ตลาดอาหารเช้าในชนบทใกล้กรุงเทพฯ">
-          <em>&ldquo;ตลาดอาหารเช้าในชนบทใกล้กรุงเทพฯ พ่อค้าแม่ค้ากำลังขายผักและผลไม้นานาชนิด บรรยากาศยามพระอาทิตย์ขึ้น มีหมอกจาง ๆ ปกคลุม สงบและอบอุ่น&rdquo;</em>
-        </GuidePrompt>
-      </GuideTab>
-
-      <GuideTab title="Korean">
-        <GuideFrame maxWidth={620}>
-          <GuideImage className="w-full" src={`${IMG}/korean-seoul-rooftop.png`} alt="Korean prompt: Seoul rooftop garden at sunset" aspectRatio="64 / 41" />
-        </GuideFrame>
-        <GuidePrompt description="서울 도심의 옥상 정원, 저녁 노을이 지는 하늘">
-          <em>&ldquo;서울 도심의 옥상 정원, 저녁 노을이 지는 하늘 아래에서 사람들이 작은 등불을 켜고 있다. 화려한 네온사인이 멀리 반짝이고, 정원에는 다양한 꽃들이 피어 있다. 분위기는 따뜻하고 낭만적이다&rdquo;</em>
-        </GuidePrompt>
-      </GuideTab>
-    </GuideTabs>
-
-    <GuideCallout variant="tip">
-      Prompting in the native language of the content you&rsquo;re creating often produces more culturally authentic results &mdash; local markets, architecture, and atmosphere are rendered with greater accuracy.
-    </GuideCallout>
-
-    {/* ──────────────── Comic Strips ──────────────── */}
-    <h2>Comic Strips and Sequential Art</h2>
-    <p>Create consistent comic panels with character continuity. The key is to define your character in detail and maintain that description across panels.</p>
-
-    <h3>The Diffusion Man Story</h3>
-    <p>Generate each panel separately while keeping character descriptions consistent:</p>
-
-    <div className="not-prose my-4 gap-4 grid grid-cols-1 sm:grid-cols-2">
-      <GuideFrame caption="Panel 1: The Crisis">
-        <GuideImage className="w-full" src={`${IMG}/comic-panel1-crisis.jpg`} alt="Worried scientist in server room" aspectRatio="45 / 26" />
-      </GuideFrame>
-      <GuideFrame caption="Panel 2: The Transformation">
-        <GuideImage className="w-full" src={`${IMG}/comic-panel2-transformation.jpg`} alt="Diffusion Man transformation" aspectRatio="45 / 26" />
-      </GuideFrame>
-    </div>
-
-    <div className="not-prose my-4 gap-4 grid grid-cols-1 sm:grid-cols-2">
-      <GuideFrame caption="Panel 3: The Battle">
-        <GuideImage className="w-full" src={`${IMG}/comic-panel3-battle.jpg`} alt="Diffusion Man fighting corrupted code" aspectRatio="45 / 26" />
-      </GuideFrame>
-      <GuideFrame caption="Panel 4: Victory">
-        <GuideImage className="w-full" src={`${IMG}/comic-panel4-victory.jpg`} alt="Diffusion Man victorious" aspectRatio="45 / 26" />
-      </GuideFrame>
-    </div>
-
-    <GuideAccordionGroup>
-      <GuideAccordion title="Panel 1 Prompt: The Crisis">
-        <p className="mt-2 italic">&ldquo;Style: Classic superhero comic Character: Worried scientist frantically typing on glowing holographic keyboard, face illuminated by blue light showing deep concern Setting: Massive computer server room with sparking circuits and red warning lights flashing on monitors Text: &lsquo;The AI models are corrupting! We need Diffusion Man!&rsquo; Mood: Tense, urgent + dramatic blue and red tones&rdquo;</p>
-      </GuideAccordion>
-
-      <GuideAccordion title="Panel 2 Prompt: The Transformation">
-        <p className="mt-2 italic">&ldquo;Style: Classic superhero comic with dynamic action lines and electric energy effects Character: Diffusion Man/Mild-mannered programmer (30 years old, brown skin tone, short natural fade haircut with black hair, black-framed glasses, light blue button-up shirt, athletic build, strong jawline) body begins to glow with swirling gradients of deep purple, electric blue, and hot pink energy, mathematical equations and neural network patterns flowing around him in glowing lines Setting: Small office with computer monitors displaying code and error messages Text: &lsquo;When noise becomes signal, I am... DIFFUSION MAN!&rsquo; Mood: Powerful, transformative + dramatic backlighting and energy radiating outward in waves&rdquo;</p>
-      </GuideAccordion>
-
-      <GuideAccordion title="Panel 3 Prompt: The Battle">
-        <p className="mt-2 italic">&ldquo;Style: Classic superhero comic with explosive action and dynamic composition Character: Diffusion Man (athletic 30-year-old with brown skin tone and short natural fade haircut with black hair, wearing sleek bodysuit with gradient patterns from deep purple to electric blue to hot pink, glowing neural network emblem on chest with interconnected nodes, short gradient cape, purple half-mask showing strong jawline and confident expression) extends both hands forward in powerful stance, shooting beams of structured noise and latent space energy at corrupted digital monsters made of glitching pixels and broken code Setting: Digital cyberspace environment with floating data cubes and cascading binary code Text: &lsquo;Time to DENOISE this chaos!&rsquo; Mood: Intense, action-packed + bright energy flashes and electric effects&rdquo;</p>
-      </GuideAccordion>
-
-      <GuideAccordion title="Panel 4 Prompt: Victory">
-        <p className="mt-2 italic">&ldquo;Style: Classic superhero comic with warm, triumphant colors and clean composition Character: Diffusion Man (athletic 30-year-old with brown skin tone and short natural fade haircut with black hair, wearing sleek gradient bodysuit from deep purple to electric blue to hot pink, glowing neural network emblem on chest, short gradient cape flowing behind him, purple half-mask, strong jawline, confident heroic smile) stands heroically giving thumbs up gesture to grateful scientist beside him, her computer screens now showing stable green indicators and success messages Setting: Calm server room with soft blue ambient lighting and orderly data streams flowing smoothly in organized patterns Text: &lsquo;You saved us, Diffusion Man! The models are generating perfectly again!&rsquo; Mood: Victorious, hopeful + golden sunset-like tones streaming through windows&rdquo;</p>
-      </GuideAccordion>
-    </GuideAccordionGroup>
-
-    <GuideCallout variant="tip">
-      <strong>Character Consistency:</strong> Notice how Diffusion Man&rsquo;s description stays detailed and consistent across panels &mdash; brown skin tone, short natural fade haircut, gradient bodysuit from purple to blue to pink, neural network emblem, purple half-mask. Repeat these details in every panel prompt.
-    </GuideCallout>
-
-    {/* ──────────────── JSON Structured Prompting ──────────────── */}
-    <h2>JSON Structured Prompting</h2>
-    <p>For complex scenes and production workflows, FLUX.2 interprets structured JSON prompts, giving you precise control over every aspect of your image.</p>
-
-    <p><strong>When to use JSON</strong>:</p>
-    <ul>
-      <li>Production workflows requiring consistent structure</li>
-      <li>Automation and programmatic generation</li>
-      <li>Complex scenes with multiple subjects and relationships</li>
-      <li>When you need to iterate on specific elements independently</li>
-    </ul>
-
-    <p><strong>When natural language works better</strong>:</p>
-    <ul>
-      <li>Quick iterations and exploration</li>
-      <li>Simple, single-subject scenes</li>
-      <li>When prompt length isn&rsquo;t a concern</li>
-      <li>Creative workflows where flexibility matters</li>
-    </ul>
-
-    <p>FLUX.2 understands both formats equally well &mdash; choose based on your workflow needs.</p>
-
-    <h3>The Base Schema</h3>
-    <GuideCodeBlock language="json">{`{
-  "scene": "overall scene description",
-  "subjects": [
-    {
-      "description": "detailed subject description",
-      "position": "where in frame",
-      "action": "what they're doing"
-    }
-  ],
-  "style": "artistic style",
-  "color_palette": ["#hex1", "#hex2", "#hex3"],
-  "lighting": "lighting description",
-  "mood": "emotional tone",
-  "background": "background details",
-  "composition": "framing and layout",
-  "camera": {
-    "angle": "camera angle",
-    "lens": "lens type",
-    "depth_of_field": "focus behavior"
-  }
-}`}</GuideCodeBlock>
-
-    <h3>Precise Color Control Example</h3>
-    <p>Break down products into components and assign exact hex colors to each part for brand consistency:</p>
-
-    <GuideColumns cols={2}>
-      <GuideFrame caption="Input reference">
-        <GuideImage className="w-full" src={`${IMG}/adidas-sweatshirt-reference.jpg`} alt="Adidas sweatshirt reference" aspectRatio="841 / 838" />
-      </GuideFrame>
-      <GuideFrame caption="Generated output with exact color matching">
-        <GuideImage className="w-full" src={`${IMG}/adidas-sweatshirt-generated.png`} alt="Adidas sweatshirt generated with precise colors" aspectRatio="1 / 1" />
-      </GuideFrame>
-    </GuideColumns>
-
-    <GuideAccordionGroup>
-      <GuideAccordion title="View JSON Prompt">
-        <GuideCodeBlock language="json">{`{
-  "scene": "A front-facing, studio product shot of an adidas sweatshirt, isolated on a clean white background",
-  "subjects": [
-    {
-      "type": "Main Torso",
-      "description": "The central chest and stomach panel of the sweatshirt, strictly in color #FFFFFF white",
-      "position": "center body",
-      "color_match": "exact"
-    },
-    {
-      "type": "Shoulder Panels",
-      "description": "The panels on the top of the shoulders (raglan style), strictly in color #000000 black",
-      "position": "shoulders",
-      "color_match": "exact"
-    },
-    {
-      "type": "Sleeves",
-      "description": "The long sleeves extending from the shoulder panels, strictly in color #86E04A lime green",
-      "position": "arms",
-      "color_match": "exact"
-    },
-    {
-      "type": "Middle Sleeve Patch",
-      "description": "Geometric rectangular patch on the middle sleeves, strictly in color #615E5E gray",
-      "position": "middle sleeves",
-      "color_match": "exact"
-    },
-    {
-      "type": "Brand Logo",
-      "description": "The Adidas Trefoil logo embroidered on the upper center chest, strictly in color #000000 black",
-      "position": "upper chest center",
-      "detail_preservation": "high"
-    },
-    {
-      "type": "Trims and Stripes",
-      "description": "The three-stripes on the sleeves, the ribbed neck collar, and the wrist cuffs, strictly in color #000000 black",
-      "position": "trims",
-      "color_match": "exact"
-    },
-    {
-      "type": "Background",
-      "description": "A flat, seamless white studio background, identical to the source",
-      "position": "background",
-      "color_match": "exact"
-    }
-  ],
-  "color_palette": ["#FFFFFF", "#86E04A", "#615E5E", "#000000"]
-}`}</GuideCodeBlock>
-        <p className="mt-2">Each subject has a <code className="text-white/80 bg-white/10 px-1 py-0.5 rounded-sm text-xs">type</code>, <code className="text-white/80 bg-white/10 px-1 py-0.5 rounded-sm text-xs">description</code> with explicit color specification, <code className="text-white/80 bg-white/10 px-1 py-0.5 rounded-sm text-xs">position</code>, and <code className="text-white/80 bg-white/10 px-1 py-0.5 rounded-sm text-xs">color_match: &quot;exact&quot;</code> for precise control.</p>
-      </GuideAccordion>
-    </GuideAccordionGroup>
-
-    <h3>Building a Prompt Step by Step</h3>
-    <p>Let&rsquo;s build a product shot incrementally to see how each element contributes.</p>
-
-    <p><strong>Step 1: Generating a coffee mug</strong></p>
-    <GuideCodeBlock language="json">{`{
-  "scene": "Professional studio product photography setup with polished concrete surface",
-  "subjects": [
-    {
-      "description": "Minimalist ceramic coffee mug with steam rising from hot coffee inside",
-      "pose": "Stationary on surface",
-      "position": "Center foreground on polished concrete surface",
-      "color_palette": ["matte black ceramic"]
-    }
-  ],
-  "style": "Ultra-realistic product photography with commercial quality",
-  "color_palette": ["matte black", "concrete gray", "soft white highlights"],
-  "lighting": "Three-point softbox setup creating soft, diffused highlights with no harsh shadows",
-  "mood": "Clean, professional, minimalist",
-  "background": "Polished concrete surface with studio backdrop",
-  "composition": "rule of thirds",
-  "camera": {
-    "angle": "high angle",
-    "distance": "medium shot",
-    "focus": "Sharp focus on steam rising from coffee and mug details",
-    "lens-mm": 85,
-    "f-number": "f/5.6",
-    "ISO": 200
-  }
-}`}</GuideCodeBlock>
-    <GuideFrame caption="Step 1: Single matte black mug with steam">
-      <GuideImage className="w-full" src={`${IMG}/coffee-mug-step1.jpg`} alt="Professional product shot of a single black coffee mug with steam" aspectRatio="4 / 3" />
-    </GuideFrame>
-
-    <p><strong>Step 2: Adding a second mug in a different color</strong></p>
-    <GuideCodeBlock language="json">{`{
-  "scene": "Professional studio product photography setup with polished concrete surface",
-  "subjects": [
-    {
-      "description": "Minimalist ceramic coffee mug with steam rising from hot coffee inside",
-      "pose": "Stationary on surface",
-      "position": "Center foreground on polished concrete surface",
-      "color_palette": ["matte black ceramic"]
-    },
-    {
-      "description": "Minimalist ceramic coffee mug, matching design to the black mug",
-      "pose": "Stationary on surface",
-      "position": "Right side of the black mug on polished concrete surface",
-      "color_palette": ["matte yellow ceramic"]
-    }
-  ],
-  "style": "Ultra-realistic product photography with commercial quality",
-  "color_palette": ["matte black", "matte yellow", "concrete gray", "soft white highlights"],
-  "lighting": "Three-point softbox setup creating soft, diffused highlights with no harsh shadows",
-  "mood": "Clean, professional, minimalist",
-  "background": "Polished concrete surface with studio backdrop",
-  "composition": "rule of thirds",
-  "camera": {
-    "angle": "high angle",
-    "distance": "medium shot",
-    "focus": "Sharp focus on steam rising from coffee and both mugs in frame",
-    "lens-mm": 85,
-    "f-number": "f/5.6",
-    "ISO": 200
-  }
-}`}</GuideCodeBlock>
-    <GuideFrame caption="Step 2: Added a yellow mug to the composition">
-      <GuideImage className="w-full" src={`${IMG}/coffee-mug-step2.jpg`} alt="Product shot with black and yellow coffee mugs" aspectRatio="4 / 3" />
-    </GuideFrame>
-
-    <p><strong>Step 3: Change the color of the steam</strong></p>
-    <GuideCodeBlock language="json">{`{
-  "scene": "Professional studio product photography setup with polished concrete surface",
-  "subjects": [
-    {
-      "description": "Minimalist ceramic coffee mug with bright red steam rising from hot coffee inside",
-      "pose": "Stationary on surface",
-      "position": "Center foreground on polished concrete surface",
-      "color_palette": ["matte black ceramic", "bright red steam"]
-    },
-    {
-      "description": "Minimalist ceramic coffee mug, matching design to the black mug",
-      "pose": "Stationary on surface",
-      "position": "Right side of the black mug on polished concrete surface",
-      "color_palette": ["matte yellow ceramic"]
-    }
-  ],
-  "style": "Ultra-realistic product photography with commercial quality",
-  "color_palette": ["matte black", "matte yellow", "bright red", "concrete gray", "soft white highlights"],
-  "lighting": "Three-point softbox setup creating soft, diffused highlights with no harsh shadows",
-  "mood": "Clean, professional, minimalist",
-  "background": "Polished concrete surface with studio backdrop",
-  "composition": "rule of thirds",
-  "camera": {
-    "angle": "high angle",
-    "distance": "medium shot",
-    "focus": "Sharp focus on steam rising from coffee and both mugs in frame",
-    "lens-mm": 85,
-    "f-number": "f/5.6",
-    "ISO": 200
-  }
-}`}</GuideCodeBlock>
-    <GuideFrame caption="Step 3: Changed the steam color to bright red">
-      <GuideImage className="w-full" src={`${IMG}/coffee-mug-step3.jpg`} alt="Product shot with black and yellow mugs, red steam rising from the black mug" aspectRatio="4 / 3" />
-    </GuideFrame>
-
-    <GuideCallout variant="tip">
-      You can include the JSON directly in your prompt, or flatten it into natural language. FLUX.2 understands both formats.
-    </GuideCallout>
-
-    {/* ──────────────── Multi-Reference Image Editing ──────────────── */}
-    <h2>Multi-Reference Image Editing</h2>
-
-    <GuideCallout variant="note">
-      [pro] API has a 9MP total limit for input+output. At 1MP output you can use up to 8 reference images, at 2MP output up to 7, and so on.
-    </GuideCallout>
-
-    <p>Multi-reference works well for:</p>
-    <ul>
-      <li><strong>Fashion shoots</strong>: Combine clothing items into styled outfits</li>
-      <li><strong>Interior design</strong>: Place furniture and decor in rooms</li>
-      <li><strong>Product composites</strong>: Combine multiple products in scenes</li>
-      <li><strong>Character consistency</strong>: Maintain identity across variations</li>
-    </ul>
-
-    <h3>Fashion Editorial Example (8 references)</h3>
-    <p><strong>Prompt:</strong> <em>&ldquo;A spiritual architectural photograph captured on expired Kodak Ektachrome 64 slide film cross-processed from 1987 with a 35mm spherical lens at f/5.6, featuring model standing before small forest chapel in clearing. The model wears the outfit, positioned on stone steps leading to wooden chapel, red creating stark contrast against weathered brown timber. Background shows traditional Schwarzwald chapel &mdash; dark wood construction with small bell tower, carved wooden door, religious paintings under eaves, surrounding clearing with wild flowers, tall firs creating natural cathedral, small cemetery with wooden crosses. Dappled forest light at 1/125. Cross-processed Ektachrome showing extreme color shifts &mdash; cyan-magenta split, warm wood tones pushed to orange-brown, oversaturated red, crushed black shadows, blown highlights, heavy grain creating mysterious atmosphere. Composition emphasizes sacred spaces and pilgrimage. Thomas Struth church interiors, Candida Höfer architectural documentation, religious tourism meets fashion editorial, spiritual Schwarzwald mysticism.&rdquo;</em></p>
-
-    <GuideFrame caption="8 input references (clothing, accessories, style elements) → combined output">
-      <GuideImage className="w-full" src={`${IMG}/multi-reference-fashion.jpg`} alt="Eight input reference images with generated output" aspectRatio="4861 / 1863" />
-    </GuideFrame>
-
-    <GuideCallout variant="tip">
-      For multi-reference editing, describe how each input should be used. The model combines clothing items, accessories, and style references into a cohesive scene based on your prompt.
-    </GuideCallout>
-
-    {/* ──────────────── Prompt Upsampling ──────────────── */}
-    <h2>Prompt Upsampling</h2>
-    <p>FLUX.2 includes a <code>prompt_upsampling</code> parameter that automatically enhances your prompt. Use it for:</p>
-    <ul>
-      <li>Quick iterations without crafting detailed prompts</li>
-      <li>Exploring creative variations</li>
-      <li>When you have a basic concept but want richer output</li>
-    </ul>
-
-    <GuideCallout variant="note">
-      Prompt upsampling adds detail and context to your prompt automatically. Your original intent is preserved while the model expands on visual elements.
-    </GuideCallout>
-
-    {/* ──────────────── Aspect Ratios ──────────────── */}
-    <h2>Aspect Ratios and Resolution</h2>
+  <article className={PROSE}>
+    <h1 className="gradient-knockout">FLUX 3.1 Prompting Guide</h1>
+    <p>
+      <em>
+        FLUX 3.1 reads everything from the prompt: there is no negative prompt, guidance, or seed
+        setting to lean on. That makes how you write the prompt the whole game. This guide covers
+        writing for text-to-image, styling and lighting, rendering text, laying out a frame, and
+        editing images.
+      </em>
+    </p>
 
     <GuideCallout variant="note">
       <strong>Art/official currently generates all images in a 1:1 square format. Any aspect-ratio requests in your prompt will not be considered.</strong>
     </GuideCallout>
 
-    <p>Choose aspect ratios based on your use case:</p>
+    <GuideCallout variant="info">
+      <strong>No negative prompts:</strong> FLUX 3.1 has no negative prompt field. Describe what you want to see rather than what you don&rsquo;t. See <em>Writing Without Negative Prompts</em> below.
+    </GuideCallout>
 
+    {/* ──────────────── 1. Basics ──────────────── */}
+    <h2>1. Prompt Basics</h2>
+    <p>
+      A prompt describes what is in the image, how it looks, and its mood. Short prompts work:
+      FLUX expands a brief idea into a fuller description before it draws. Write more only for the
+      things you want to control, such as positions, light, or exact text.
+    </p>
+
+    <GuidePrompt description="Two red pandas lounging on bamboo beams, one relaxed and one asleep, their red-brown fur and white face markings bright against a soft, sunny, blurred background." />
+    <GuideFrame caption="FLUX 3 result">
+      <GuideImage className="w-full" src={img('red-pandas.jpg')} alt="Two red pandas on a bamboo beam, one awake and one asleep" aspectRatio="16 / 9" />
+    </GuideFrame>
+
+    <ul>
+      <li><strong>Use natural language:</strong> Sentences explain relationships (who holds what, what stands behind what, where the light comes from). Short phrases are fine for style, color, and lighting.</li>
+      <li><strong>Quote text to render:</strong> Put the exact words in quotation marks, then say where they go and how they look.</li>
+      <li><strong>Refine as you go:</strong> Start simple, see what FLUX got right, and change one detail at a time. There is no seed, so the same prompt can come out differently. Look at more than one result before you decide a change didn&rsquo;t help.</li>
+      <li><strong>Refer to images by position:</strong> When you supply reference images, &ldquo;image 1&rdquo; is the first one, &ldquo;image 2&rdquo; the second, and the prompt says what to do with each.</li>
+    </ul>
+
+    <p>A useful starting template, not a strict formula:</p>
+    <GuideCodeBlock language="text">{`[Subject], [location], [style], [camera settings], [lighting], [colors], [effect], [additional elements]`}</GuideCodeBlock>
+
+    {/* ──────────────── 2. Building ──────────────── */}
+    <h2>2. Building a Good Prompt</h2>
+    <p>Structure matters more than length. This order works well, but lead with whatever matters most for your image:</p>
+    <ol>
+      <li><strong>Image type and medium:</strong> one opening line that sets the look, such as <em>high-angle black-and-white photo with grainy film texture</em>.</li>
+      <li><strong>Subject:</strong> who or what, and what they are doing.</li>
+      <li><strong>Setting:</strong> where it happens and what surrounds the subject.</li>
+      <li><strong>Light:</strong> the source, direction, quality, and color.</li>
+      <li><strong>Framing and detail:</strong> shot size, angle, lens, depth of field, and the small specifics that make it yours.</li>
+    </ol>
+
+    <h3>Add Specific Details</h3>
+    <p>Start from the core subject, then add what it&rsquo;s doing, how the action feels, and the mood. Compare a bare prompt with a directed one:</p>
+
+    <GuideColumns cols={2}>
+      <div>
+        <GuideFrame caption="Simple prompt (FLUX 3)">
+          <GuideImage className="w-full" src={img('dog-simple.webp')} alt="A dog sitting in a sunny park" aspectRatio="1600 / 1060" />
+        </GuideFrame>
+        <GuidePrompt description="A dog sits in a sunny park." />
+      </div>
+      <div>
+        <GuideFrame caption="Directed prompt (FLUX 3)">
+          <GuideImage className="w-full" src={img('dog-directed.webp')} alt="Golden retriever leaping after a tennis ball indoors, muddy paw prints behind it" aspectRatio="1600 / 1060" />
+        </GuideFrame>
+        <GuidePrompt description="A golden retriever in mid-leap after a tennis ball on a sunlit wooden floor, muddy paw prints trailing back to the open door, warm afternoon light through sheer curtains, shallow depth of field, candid 35mm pet photography." />
+      </div>
+    </GuideColumns>
+
+    <h3>The Prompt Components</h3>
     <table>
       <thead>
-        <tr><th>Aspect Ratio</th><th>Use Case</th><th>Example Dimensions</th></tr>
+        <tr>
+          <th>Component</th>
+          <th>Controls</th>
+          <th>Example</th>
+        </tr>
       </thead>
       <tbody>
-        <tr><td><strong>1:1</strong> (Square)</td><td>Social media, product shots</td><td>1024&times;1024, 1536&times;1536</td></tr>
-        <tr><td><strong>16:9</strong> (Widescreen)</td><td>Landscapes, cinematic shots</td><td>1920&times;1080, 1536&times;864</td></tr>
-        <tr><td><strong>9:16</strong> (Portrait)</td><td>Mobile content, portraits</td><td>1080&times;1920, 864&times;1536</td></tr>
-        <tr><td><strong>4:3</strong> (Classic)</td><td>Magazine layouts, presentations</td><td>1536&times;1152, 1024&times;768</td></tr>
-        <tr><td><strong>21:9</strong> (Ultrawide)</td><td>Panoramas, wide scenes</td><td>2048&times;864</td></tr>
+        <tr><td><strong>Image type</strong></td><td>The overall category</td><td><code>portrait</code>, <code>landscape</code>, <code>macro</code></td></tr>
+        <tr><td><strong>Subject</strong></td><td>The main focus</td><td><code>an old fisherman with a white beard</code></td></tr>
+        <tr><td><strong>Location</strong></td><td>The setting</td><td><code>inside a dim jazz club</code></td></tr>
+        <tr><td><strong>Style</strong></td><td>The visual language</td><td><code>wildlife documentary</code>, <code>watercolor</code></td></tr>
+        <tr><td><strong>Camera</strong></td><td>Lens, framing, focus</td><td><code>85mm, shallow depth of field</code></td></tr>
+        <tr><td><strong>Lighting</strong></td><td>How it&rsquo;s lit</td><td><code>soft window light from the left</code></td></tr>
+        <tr><td><strong>Colors</strong></td><td>The palette</td><td><code>deep green and cream</code></td></tr>
+        <tr><td><strong>Effect</strong></td><td>Extra treatment</td><td><code>film grain</code>, <code>motion blur</code></td></tr>
+        <tr><td><strong>Additional elements</strong></td><td>Supporting details</td><td><code>falling leaves, wet pavement reflections</code></td></tr>
       </tbody>
     </table>
 
-    <p><strong>Resolution limits</strong>: Minimum 64&times;64, maximum 4MP (e.g., 2048&times;2048). Output dimensions must be multiples of 16. Recommended up to 2MP for most use cases.</p>
+    <GuideCallout variant="tip">
+      Skip generic quality words like &ldquo;masterpiece&rdquo; or &ldquo;ultra-detailed.&rdquo; For realism, describe what a real camera would record: visible grain, slight chromatic aberration, sharp bark texture, a blurred foreground.
+    </GuideCallout>
 
-    {/* ──────────────── Best Practices ──────────────── */}
-    <h2>Best Practices Summary</h2>
+    <h3>Build One Prompt Step by Step</h3>
+    <p>The same idea, expanded one layer at a time:</p>
 
+    <GuideTabs>
+      <GuideTab title="1. Type + subject">
+        <GuideCodeBlock language="text">{`portrait, a young woman with curly red hair`}</GuideCodeBlock>
+        <GuideFrame caption="FLUX 3 result">
+          <GuideImage className="w-full" src={img('build-step1.webp')} alt="Portrait of a young woman with curly red hair" aspectRatio="1600 / 898" />
+        </GuideFrame>
+      </GuideTab>
+      <GuideTab title="2. + Location">
+        <GuideCodeBlock language="text">{`portrait, a young woman with curly red hair, in a bustling city street`}</GuideCodeBlock>
+        <GuideFrame caption="FLUX 3 result">
+          <GuideImage className="w-full" src={img('build-step2.webp')} alt="The same woman on a busy city street" aspectRatio="1600 / 898" />
+        </GuideFrame>
+      </GuideTab>
+      <GuideTab title="3. + Visual direction">
+        <GuideCodeBlock language="text">{`portrait, a young woman with curly red hair, in a bustling city street, fashion editorial photography, 85mm lens, soft golden hour light`}</GuideCodeBlock>
+        <GuideFrame caption="FLUX 3 result">
+          <GuideImage className="w-full" src={img('build-step3.webp')} alt="Fashion editorial portrait in golden hour light" aspectRatio="1600 / 898" />
+        </GuideFrame>
+      </GuideTab>
+      <GuideTab title="4. + Color and detail">
+        <GuideCodeBlock language="text">{`portrait, a young woman with curly red hair, in a bustling city street, fashion editorial photography, 85mm lens, soft golden hour light, warm amber and charcoal tones, subtle film grain, wind-blown hair and blurred city lights`}</GuideCodeBlock>
+        <GuideFrame caption="FLUX 3 result">
+          <GuideImage className="w-full" src={img('build-step4.webp')} alt="Final portrait with warm tones, grain, and wind-blown hair" aspectRatio="1600 / 898" />
+        </GuideFrame>
+      </GuideTab>
+    </GuideTabs>
+
+    <p>Once the list works, you can rewrite it as sentences, which lets you connect details like where the light falls and what&rsquo;s in focus.</p>
+
+    <GuideCallout variant="warning">
+      The component list isn&rsquo;t a form to fill in every time. Strong prompts are specific, not necessarily long.
+    </GuideCallout>
+
+    {/* ──────────────── 3. Style & lighting ──────────────── */}
+    <h2>3. Style and Lighting</h2>
+    <p>
+      Describe the medium, texture, and light instead of labels like &ldquo;aesthetic&rdquo; or
+      &ldquo;professional.&rdquo; For photographs, name the era, the camera or film stock, and what that
+      look does to the image: grain, color cast, flash, focus.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Look</th>
+          <th>Descriptors that get you there</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Modern digital</strong></td><td>clean and sharp, high dynamic range, a named mirrorless camera</td></tr>
+        <tr><td><strong>2000s digicam</strong></td><td>early digital camera, slight noise, direct flash, candid</td></tr>
+        <tr><td><strong>80s vintage</strong></td><td>film grain, warm color cast, soft focus</td></tr>
+        <tr><td><strong>Analog film</strong></td><td>a named film stock such as Kodak Portra 400, natural grain, organic color</td></tr>
+      </tbody>
+    </table>
+
+    <GuideTabs>
+      {PHOTO_STYLES.map((s) => (
+        <GuideTab key={s.title} title={s.title}>
+          <GuidePrompt description={s.prompt} />
+          <GuideFrame caption="FLUX 3 result">
+            <GuideImage className="w-full" src={img(s.file)} alt={s.alt} aspectRatio={s.ratio} />
+          </GuideFrame>
+        </GuideTab>
+      ))}
+    </GuideTabs>
+
+    <h3>Camera and Lens</h3>
+    <p>Name real gear rather than writing &ldquo;professional photo,&rdquo; then describe what it looks like:</p>
+    <GuideCodeBlock language="text">{`Shot on a medium-format camera, 80mm lens at f/2.8, natural light, visible grain`}</GuideCodeBlock>
+
+    <h3>Art Styles</h3>
+    <p>
+      Beyond photographs, open with the medium and style and describe their visual traits, such as
+      &ldquo;a flat, screen-printed mid-century Japanese poster&rdquo; or &ldquo;a character model sheet
+      with thick, clean linework in red, green, and cream.&rdquo; When a style is hard to put into
+      words, supply an image of it and refer to it by position:
+    </p>
+
+    <GuidePrompt description="Render image 1 in the style of image 2." />
+    <GuideFrame caption="FLUX 3 result: the temple keeps its architecture and takes the speckled night sky and paper texture of the style reference">
+      <GuideImage className="w-full" src={img('temple-style-transfer.jpg')} alt="Temple rendered in a textured paper and night-sky style" aspectRatio="1248 / 832" />
+    </GuideFrame>
+
+    <h3>Lighting</h3>
+    <p>
+      Name the source, quality, direction, temperature, and what the light does to surfaces:
+      &ldquo;soft window light from the left&rdquo; says far more than &ldquo;good lighting.&rdquo;
+      For example: <em>a strong spotlight in the center of the stage, throwing long, soft shadows across
+      the floor</em>.
+    </p>
+
+    <GuideTabs>
+      {LIGHTING.map((group) => (
+        <GuideTab key={group.title} title={group.title}>
+          <GuideColumns cols={2}>
+            {group.pairs.map(([file, caption]) => (
+              <GuideFrame key={file} caption={caption}>
+                <GuideImage className="w-full" src={img(file)} alt={caption} aspectRatio="1392 / 752" />
+              </GuideFrame>
+            ))}
+          </GuideColumns>
+        </GuideTab>
+      ))}
+    </GuideTabs>
+    <p className="text-sm">The lighting examples were made with an earlier FLUX model.</p>
+
+    {/* ──────────────── 4. Text ──────────────── */}
+    <h2>4. Text and Typography</h2>
+    <p>FLUX 3.1 renders anything from one word on a sign to multi-line posters and Japanese script. For every block of text, give three things:</p>
+    <ol>
+      <li><strong>The exact words</strong> in quotation marks, with the capitalization and punctuation you want.</li>
+      <li><strong>Where it goes:</strong> &ldquo;down the left side of the frame,&rdquo; &ldquo;centered at the bottom, above a smaller line.&rdquo;</li>
+      <li><strong>How it looks:</strong> weight, case, color, and character, such as &ldquo;bold red vertical brush lettering with rough, spray-painted edges.&rdquo;</li>
+    </ol>
+
+    <h3>Posters Made with Layouts</h3>
+    <p>These FLUX 3 launch images give each text block its own box (see <em>Layout Prompts</em> below):</p>
+
+    <GuideTabs>
+      {LAYOUT_TEXT.map((t) => (
+        <GuideTab key={t.title} title={t.title}>
+          <GuideFrame caption="FLUX 3 result, generated with a layout" maxWidth={t.ratio.startsWith('1400') ? undefined : 420}>
+            <GuideImage className="w-full" src={img(t.file)} alt={t.alt} aspectRatio={t.ratio} />
+          </GuideFrame>
+          <p className="text-white/70 text-sm leading-relaxed">{t.note}</p>
+        </GuideTab>
+      ))}
+    </GuideTabs>
+
+    <h3>Short Text in a Plain Prompt</h3>
+    <p>A word or a short line doesn&rsquo;t need a layout. Quote it and say where it goes:</p>
+
+    <GuideTabs>
+      {PLAIN_TEXT.map((t) => (
+        <GuideTab key={t.title} title={t.title}>
+          <GuidePrompt description={t.prompt} />
+          <GuideFrame caption="FLUX.2 example" maxWidth={t.ratio.startsWith('1456') ? 420 : undefined}>
+            <GuideImage className="w-full" src={img(t.file)} alt={t.alt} aspectRatio={t.ratio} />
+          </GuideFrame>
+        </GuideTab>
+      ))}
+    </GuideTabs>
+
+    <h3>Text Rendering Tips</h3>
+    <ul>
+      <li><strong>Mark line breaks and direction:</strong> use <code>\n</code> inside the quote, or say &ldquo;arranged vertically&rdquo; or &ldquo;in two centered lines.&rdquo;</li>
+      <li><strong>Describe the type:</strong> a font name works as a comparison, as in &ldquo;a bold white sans-serif like Helvetica.&rdquo;</li>
+      <li><strong>Describe color and effects:</strong> red neon letters, gold serif lettering, chalk on a blackboard.</li>
+      <li><strong>Pick the character:</strong> serif feels formal, sans-serif modern, script elegant, display loud.</li>
+      <li><strong>Split long text into blocks</strong> and proofread every quoted string in the result, especially small print.</li>
+    </ul>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Treatment</th>
+          <th>Example wording</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>3D</strong></td><td>raised chrome letters catching reflections</td></tr>
+        <tr><td><strong>Neon</strong></td><td>glowing electric-blue neon text</td></tr>
+        <tr><td><strong>Vintage sign</strong></td><td>weathered painted letters with chipped paint and rust</td></tr>
+        <tr><td><strong>Environmental</strong></td><td>carved into an ancient stone wall</td></tr>
+        <tr><td><strong>On a prop</strong></td><td>printed on the newspaper the character is reading</td></tr>
+      </tbody>
+    </table>
+
+    {/* ──────────────── 5. Colors ──────────────── */}
+    <h2>5. Exact Colors with Hex Codes</h2>
+    <p>
+      A hex code names an exact color. Tie each code to one named object so the model knows where
+      it goes, for example <em>&ldquo;make only the one bird in the middle #e01075.&rdquo;</em> For a
+      unified feel across the whole image, a palette line works well too: <em>&ldquo;purple and green
+      color scheme&rdquo;</em> or <em>&ldquo;deep cool blues against warm incandescent oranges.&rdquo;</em>
+      You&rsquo;ll find hex-code edits in the catalog under <em>Color and material</em>.
+    </p>
+
+    {/* ──────────────── 6. Technical ──────────────── */}
+    <h2>6. Aspect Ratio, Resolution, and Negatives</h2>
+
+    <h3>Aspect Ratio</h3>
+    <p>
+      FLUX 3.1 supports 15 fixed ratios from 21:9 to 9:21. Make the prompt agree with the frame: an
+      ultra-wide shot needs something to fill the width.
+    </p>
+    <GuidePrompt description="Ultra-wide cinematic shot of a foggy coastal highway at dawn, cliffs on one side and a turquoise sea on the other, one vintage car with its headlights on, soft golden rim light." />
+    <GuideFrame caption="FLUX 3 result at 21:9">
+      <GuideImage className="w-full" src={img('coastal-road-21x9.jpg')} alt="Vintage car on a foggy coastal road between cliffs and sea" aspectRatio="1600 / 687" />
+    </GuideFrame>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Ratio</th>
+          <th>Suits</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>21:9</code>, <code>2:1</code></td><td>Panoramas, cinematic landscapes, banners</td></tr>
+        <tr><td><code>16:9</code></td><td>Horizontal movement, slides, thumbnails</td></tr>
+        <tr><td><code>3:2</code>, <code>4:3</code></td><td>Street and documentary photos, interiors, groups</td></tr>
+        <tr><td><code>1:1</code>, <code>4:5</code></td><td>Products, single portraits, social posts, logos</td></tr>
+        <tr><td><code>2:3</code>, <code>3:4</code></td><td>Posters, covers, full-length fashion</td></tr>
+        <tr><td><code>9:16</code></td><td>Phone screens, stories, tall subjects</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Resolution</h3>
+    <p>
+      Sizes run from a fast square draft through 1K (the default), 1.5K, and 2K, up to 4K. Iterate
+      small, then go big. A new resolution is a new generation, so the composition can shift.
+    </p>
+
+    <h3>Writing Without Negative Prompts</h3>
+    <p>When you catch yourself writing &ldquo;no X,&rdquo; ask what you&rsquo;d actually see in that space, and describe that instead.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Instead of&hellip;</th>
+          <th>Try&hellip;</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>&ldquo;no people&rdquo;</td><td>&ldquo;deserted,&rdquo; &ldquo;a single figure in the distance&rdquo;</td></tr>
+        <tr><td>&ldquo;no color&rdquo;</td><td>&ldquo;black and white,&rdquo; &ldquo;monochrome&rdquo;</td></tr>
+        <tr><td>&ldquo;no text&rdquo;</td><td>&ldquo;clean, unmarked surfaces&rdquo;</td></tr>
+        <tr><td>&ldquo;no clutter&rdquo;</td><td>&ldquo;a plain one-color studio backdrop&rdquo;</td></tr>
+        <tr><td>&ldquo;nothing modern&rdquo;</td><td>&ldquo;period-accurate,&rdquo; &ldquo;traditional&rdquo;</td></tr>
+        <tr><td>&ldquo;not dark&rdquo;</td><td>&ldquo;sun-drenched,&rdquo; &ldquo;brightly lit&rdquo;</td></tr>
+        <tr><td>&ldquo;a street with no cars&rdquo;</td><td>&ldquo;a quiet cobblestone walkway&rdquo;</td></tr>
+        <tr><td>&ldquo;a person without a hat&rdquo;</td><td>&ldquo;loose hair falling to the shoulders&rdquo;</td></tr>
+      </tbody>
+    </table>
+
+    <GuideCallout variant="tip">
+      If something unwanted keeps appearing, describe its replacement early in the sentence and give it detail (material, color, what it&rsquo;s doing) so it fills the space. In an edit, &ldquo;remove the cat from the sofa&rdquo; is an instruction, not a negative, and works fine.
+    </GuideCallout>
+
+    {/* ──────────────── 7. Layout ──────────────── */}
+    <h2>7. Layout Prompts</h2>
+    <p>
+      To control exactly where things go, add a layout: a caption that tags each element with an id,
+      followed by a JSON list giving each element a box and a description. The layout goes at the end
+      of the prompt.
+    </p>
+
+    <GuideCodeBlock language="text" label="Caption">{`An outdoor photo in flat, overcast winter light. A woman <person_1> sits in the left foreground facing right, a small fluffy dog <dog_1> in her lap. A softly blurred crowd <crowd_1> fills the background, and a title <title_1> runs across the top.`}</GuideCodeBlock>
+
+    <GuideCodeBlock language="json" label="Elements (two of the rows)">{`[
+  {
+    "id": "dog_1",
+    "bbox": [500, 320, 750, 520],
+    "desc": "A small orange Pomeranian with dark eyes and a black nose, looking at the camera."
+  },
+  {
+    "id": "title_1",
+    "bbox": [40, 200, 100, 800],
+    "desc": "Centered text reading \\"WINTER FAIR\\" in a thin cream serif."
+  }
+]`}</GuideCodeBlock>
+
+    <ul>
+      <li><strong>Boxes</strong> are <code>[top, left, bottom, right]</code> on a 0&ndash;1000 grid. Overlap boxes when objects overlap, such as a dog&rsquo;s box inside its owner&rsquo;s.</li>
+      <li><strong>Describe positions in words too:</strong> &ldquo;in the left foreground&rdquo; backs up the coordinates.</li>
+      <li><strong>Give each text block its own row</strong> with the quoted words, case, color, and type style.</li>
+      <li><strong>Boxes guide composition rather than clip it.</strong> If something lands in the wrong place, check that the caption tag matches the id and that y comes before x.</li>
+    </ul>
+
+    <GuideCallout variant="note">
+      On a square image the grid is square too, so a 100&times;100 box is a true square.
+    </GuideCallout>
+
+    {/* ──────────────── 8. Editing ──────────────── */}
+    <h2>8. Image Editing</h2>
+    <p>
+      To edit, supply one or more images and write the change as an instruction. There is no mask or
+      strength setting: the prompt says what to change, restyle, or combine. A good instruction has
+      three parts:
+    </p>
+    <ol>
+      <li><strong>Name the target</strong> precisely enough that only one thing matches, by position, size, color, or what it&rsquo;s next to.</li>
+      <li><strong>Say what it becomes:</strong> &ldquo;swap the flower for a slice of lemon,&rdquo; &ldquo;turn the jacket from red to blue.&rdquo;</li>
+      <li><strong>Name what must stay,</strong> such as &ldquo;keep her pose&rdquo; or &ldquo;keep the lace white.&rdquo;</li>
+    </ol>
+
+    <h3>Recolor Two Things, Keep the Rest</h3>
+    <GuidePrompt description="Turn the large tiger and the small glowing butterfly pink. Leave the fallen log, the falling snow, and the dark trees behind them exactly as they are." />
+    <Pair before={img('tiger-recolor-before.jpg')} after={img('tiger-recolor-after.jpg')} ratio="1360 / 768" afterCaption="After (FLUX 3)" alt="Tiger and butterfly recolored pink" />
+    <p>The stripes, the snow on the fur, and the butterfly&rsquo;s glow all carry over. Only the color changes.</p>
+
+    <h3>Several Changes in One Prompt</h3>
+    <p>For a multi-part edit, name the operation, give each change with its location, then list what stays, naming the major elements rather than just &ldquo;everything else.&rdquo;</p>
+    <GuidePrompt description="Make three replacements. On the lower-left path, turn the small wolf into a cyberpunk dog. On the lower right, turn the fallen bamboo log into a fallen leaf made of gold. In the middle of the forest, turn the small dark bird on the branch into a robot bird. Keep the bamboo leaves and trunks, the frosted ground, the sunbeams, the frozen stream, the stone lantern, and the floating frost exactly as they are." />
+    <Pair before={img('bamboo-replacements-before.jpg')} after={img('bamboo-replacements-after.jpg')} ratio="1360 / 768" afterCaption="After (FLUX 3)" alt="Misty bamboo forest with three objects replaced" />
+
+    <h3>Exact Values Beat Adjectives</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>To get</th>
+          <th>Write</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>An exact color</td><td>A hex code tied to one object</td></tr>
+        <tr><td>Exact words</td><td>The text in quotes, plus where it goes</td></tr>
+        <tr><td>A specific spot</td><td>A region of the frame, like &ldquo;on the lower-left path&rdquo;</td></tr>
+        <tr><td>A detail kept intact</td><td>That detail by name</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Edit Catalog</h3>
+    <p>Open any example to see the before and after, plus the instruction behind it. Most were made with FLUX.2 and are labeled that way. The same instructions work with FLUX 3.1.</p>
+
+    {EDIT_TYPES.map((type) => (
+      <React.Fragment key={type.title}>
+        <h4>{type.title}</h4>
+        <p>{type.intro}</p>
+        <GuideAccordionGroup>
+          {type.examples.map((example) => (
+            <GuideAccordion key={example.name} title={`${example.title} (${example.model})`}>
+              <EditExample example={example} />
+            </GuideAccordion>
+          ))}
+        </GuideAccordionGroup>
+      </React.Fragment>
+    ))}
+
+    <h3>Vague to Specific</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Instead of</th>
+          <th>Write</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>&ldquo;Make it better&rdquo;</td><td>&ldquo;Warm the light to late-afternoon sun and soften the shadows on her face. Keep the background unchanged.&rdquo;</td></tr>
+        <tr><td>&ldquo;Change the shirt&rdquo;</td><td>&ldquo;Make the man&rsquo;s grey T-shirt #c0392b and keep the print on the front.&rdquo;</td></tr>
+        <tr><td>&ldquo;Remove the car&rdquo; (two in frame)</td><td>&ldquo;Remove the white car parked on the right. Keep the red car and the street.&rdquo;</td></tr>
+        <tr><td>&ldquo;Add some text&rdquo;</td><td>&ldquo;Add &lsquo;Open late&rsquo; in white sans-serif letters on the shop window.&rdquo;</td></tr>
+      </tbody>
+    </table>
+
+    {/* ──────────────── 9. Multi-reference ──────────────── */}
+    <h2>9. Multi-Reference Editing</h2>
+    <p>
+      Combine up to 10 images in one request: restyle a photo after an artwork, drop a product into a
+      scene, or dress someone in garments from other photos. Give every image a role and say how the
+      pieces fit together.
+    </p>
+
+    <GuidePrompt description="Replace the cartridge in image 1 with the miniature van from image 2, lit to match image 1." />
+    <GuideFrame caption="FLUX 3 result: the van takes the scene's lighting, and the output keeps image 1's shape">
+      <GuideImage className="w-full" src={img('van-on-turntable.jpg')} alt="Miniature van sitting on a turntable where the cartridge was" aspectRatio="1600 / 1060" />
+    </GuideFrame>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Supplies</th>
+          <th>Example wording</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Subject</strong></td><td>A person or character to keep recognizable</td><td>&ldquo;the woman in image 2&rdquo;</td></tr>
+        <tr><td><strong>Product</strong></td><td>An object whose shape and label must survive</td><td>&ldquo;the bottle from image 3, label facing the camera&rdquo;</td></tr>
+        <tr><td><strong>Setting</strong></td><td>The scene everything goes into</td><td>&ldquo;the kitchen in image 1&rdquo;</td></tr>
+        <tr><td><strong>Style</strong></td><td>Palette, medium, texture, or light</td><td>&ldquo;in the style of image 4&rdquo;</td></tr>
+      </tbody>
+    </table>
+
+    <ul>
+      <li><strong>Use the same words</strong> every time you mention an image.</li>
+      <li><strong>Describe relationships,</strong> not just parts: &ldquo;the woman from image 2 sits on the swing in image 1 with the cat from image 3 in her lap.&rdquo;</li>
+      <li><strong>Put the base image first.</strong> By default the output takes its shape from image 1.</li>
+    </ul>
+
+    {/* ──────────────── 10. Quick Reference ──────────────── */}
+    <h2>10. Quick Reference</h2>
     <GuideAccordionGroup>
-      <GuideAccordion title="Structure for Control">
-        <p className="mt-2">Use JSON structured prompts when you need precise control over multiple elements. Start simple and add complexity as needed.</p>
+      <GuideAccordion title="Camera and lens">
+        <ul className="list-disc pl-5 space-y-1 mt-3">
+          <li><strong>Wide (14&ndash;35mm):</strong> landscapes, interiors, environmental portraits</li>
+          <li><strong>Normal (50mm):</strong> natural perspective, street and documentary</li>
+          <li><strong>Telephoto (85&ndash;200mm):</strong> flattering portraits, compressed backgrounds</li>
+          <li><strong>Macro:</strong> extreme close-ups of texture and small subjects</li>
+          <li><strong>Depth of field:</strong> &ldquo;f/1.8, shallow&rdquo; isolates the subject; &ldquo;f/11, deep&rdquo; keeps everything sharp</li>
+        </ul>
       </GuideAccordion>
-      <GuideAccordion title="Be Specific with Colors">
-        <p className="mt-2">Always associate hex codes with specific objects. &ldquo;The car is #FF0000&rdquo; works better than &ldquo;use red #FF0000 in the image.&rdquo;</p>
+      <GuideAccordion title="Framing and composition">
+        <ul className="list-disc pl-5 space-y-1 mt-3">
+          <li>close-up, medium shot, wide shot, overhead view, point-of-view, low angle, Dutch angle</li>
+          <li>rule of thirds, centered and symmetrical, leading lines, negative space, frame within a frame</li>
+          <li>If a shot keeps pulling back too far, put the subject and framing first and the environment later.</li>
+        </ul>
       </GuideAccordion>
-      <GuideAccordion title="Describe What You Want">
-        <p className="mt-2">FLUX.2 has no negative prompts. Instead of &ldquo;no blur,&rdquo; say &ldquo;sharp focus throughout.&rdquo; Instead of &ldquo;no people,&rdquo; describe an &ldquo;empty scene.&rdquo;</p>
+      <GuideAccordion title="Lighting keywords">
+        <ul className="list-disc pl-5 space-y-1 mt-3">
+          <li><strong>Natural:</strong> golden hour, blue hour, overcast daylight, dappled sunlight through trees</li>
+          <li><strong>Studio:</strong> softbox, rim light, Rembrandt, split, butterfly lighting</li>
+          <li><strong>Mood:</strong> chiaroscuro, neon backlight, candlelight, harsh direct flash</li>
+        </ul>
       </GuideAccordion>
-      <GuideAccordion title="Reference Camera and Style">
-        <p className="mt-2">For photorealism, specify camera models, lenses, and film stocks. &ldquo;Shot on Fujifilm X-T5, 35mm f/1.4&rdquo; produces more authentic results than &ldquo;professional photo.&rdquo;</p>
-      </GuideAccordion>
-      <GuideAccordion title="Use Native Languages">
-        <p className="mt-2">Prompt in the language that best describes your desired cultural context. French for Parisian scenes, Japanese for anime styles.</p>
-      </GuideAccordion>
-      <GuideAccordion title="Layer Multi-Reference Carefully">
-        <p className="mt-2">When using multiple input images, clearly describe the role of each: subject from image 1, style from image 2, background from image 3.</p>
+      <GuideAccordion title="Style keywords">
+        <ul className="list-disc pl-5 space-y-1 mt-3">
+          <li><strong>Photo:</strong> editorial, documentary, product, street, film still</li>
+          <li><strong>Painting:</strong> oil, watercolor, impressionist, gouache</li>
+          <li><strong>Illustration:</strong> pencil, charcoal, cartoon, flat vector, screen print</li>
+          <li><strong>Digital:</strong> 3D render, lo-fi digital art, pixel art, isometric</li>
+        </ul>
       </GuideAccordion>
     </GuideAccordionGroup>
 
-    {/* ──────────────── Quick Reference ──────────────── */}
-    <h2>Quick Reference</h2>
-
-    <table>
-      <thead>
-        <tr><th>Technique</th><th>When to Use</th><th>Key Syntax</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>JSON Prompts</td><td>Complex scenes, automation</td><td><code>{`{"scene": "...", "style": "..."}`}</code></td></tr>
-        <tr><td>Hex Colors</td><td>Brand work, precise matching</td><td><code>color #FF5733</code> or <code>hex #FF5733</code></td></tr>
-        <tr><td>Camera References</td><td>Photorealism</td><td><code>shot on [camera], [lens], [settings]</code></td></tr>
-        <tr><td>Style Eras</td><td>Period-specific looks</td><td><code>80s vintage</code>, <code>2000s digicam</code></td></tr>
-        <tr><td>Multi-Reference</td><td>Composite images</td><td>[pro]: 8, [flex]: 10, [dev]: ~6</td></tr>
-        <tr><td>Seed</td><td>Reproducible results</td><td><code>seed: 42</code></td></tr>
-        <tr><td>Guidance [flex]</td><td>Prompt adherence</td><td><code>guidance: 4.5</code> (1.5&ndash;10)</td></tr>
-        <tr><td>Steps [flex]</td><td>Quality vs speed</td><td><code>steps: 50</code> (max 50)</td></tr>
-        <tr><td>Aspect Ratios</td><td>Use case optimization</td><td>1:1, 16:9, 9:16, 4:3, 21:9</td></tr>
-      </tbody>
-    </table>
+    <p className="text-sm">
+      Example images from Black Forest Labs&rsquo;{' '}
+      <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">FLUX prompting guide</a>.
+    </p>
   </article>
 );
 
