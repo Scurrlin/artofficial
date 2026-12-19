@@ -250,10 +250,6 @@ const FluxGuide = () => (
       </em>
     </p>
 
-    <GuideCallout variant="note">
-      <strong>Art/official currently generates all images in a 1:1 square format. Any aspect-ratio requests in your prompt will not be considered.</strong>
-    </GuideCallout>
-
     <GuideCallout variant="info">
       <strong>No negative prompts:</strong> FLUX 3.1 has no negative prompt field. Describe what you want to see rather than what you don&rsquo;t. See <em>Writing Without Negative Prompts</em> below.
     </GuideCallout>
@@ -522,6 +518,11 @@ const FluxGuide = () => (
     <h2>6. Aspect Ratio, Resolution, and Negatives</h2>
 
     <h3>Aspect Ratio</h3>
+
+    <GuideCallout variant="note">
+      <strong>Art/official currently generates all images in a 1:1 square format. Any aspect-ratio requests in your prompt will not be considered.</strong>
+    </GuideCallout>
+
     <p>
       FLUX 3.1 supports 15 fixed ratios from 21:9 to 9:21. Make the prompt agree with the frame: an
       ultra-wide shot needs something to fill the width.
