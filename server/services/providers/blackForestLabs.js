@@ -6,8 +6,13 @@ dotenv.config();
 const replicate = new Replicate();
 
 export async function generate(prompt) {
-  const output = await replicate.run('black-forest-labs/flux-2-pro', {
-    input: { prompt },
+  const output = await replicate.run('black-forest-labs/flux-3.1-image', {
+    input: {
+      prompt,
+      mode: 'quality',
+      aspect_ratio: '1:1',
+      resolution: '1k',
+    },
   });
 
   const response = await fetch(output.url());

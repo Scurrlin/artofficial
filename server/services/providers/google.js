@@ -4,7 +4,7 @@ dotenv.config();
 
 const API_KEY = process.env.GOOGLE_API_KEY;
 const ENDPOINT =
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image-preview:generateContent';
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-nano-banana-3:generateContent';
 
 export async function generate(prompt) {
   const response = await fetch(ENDPOINT, {
@@ -30,7 +30,9 @@ export async function generate(prompt) {
   }
 
   const data = await response.json();
-  const base64 = data.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+  // Nano Banana 3 can return a thought part before the image, so find the image part.
+  const parts = data.candidates?.[0]?.content?.parts ?? [];
+  const base64 = parts.find((part) => !part.thought && part.inlineData?.data)?.inlineData.data;
 
   if (!base64) {
     const reason = data.promptFeedback?.blockReason || data.candidates?.[0]?.finishReason || 'unknown';

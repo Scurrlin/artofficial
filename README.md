@@ -4,9 +4,9 @@ A full MERN stack [AI image generator](https://www.artofficial.fun/) featuring c
 ![banner_image](/client/public/Artofficial_thumbnail-min.png)
 
 ## Technologies Used
-* GPT Image 1.5 (OpenAI)
-* Nano Banana 2 (Google)
-* Flux 2 (Black Forest Labs)
+* GPT Image 2.6 Sunburst (OpenAI)
+* Nano Banana 3 (Google)
+* FLUX 3.1 (Black Forest Labs)
 * Cloudinary
 * React.js
 * MongoDB

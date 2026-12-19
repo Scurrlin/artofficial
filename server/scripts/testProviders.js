@@ -5,18 +5,19 @@ dotenv.config();
 const TEST_PROMPT = 'A small red cube on a white background';
 
 async function testOpenAI() {
-  console.log('\n--- Testing OpenAI (gpt-image-1.5) ---');
+  console.log('\n--- Testing OpenAI (gpt-image-2.6-sunburst) ---');
   try {
     const { generate } = await import('../services/providers/openai.js');
     const result = await generate(TEST_PROMPT);
     console.log(`  OK – received ${result.base64.length} chars of base64`);
+    console.log('  Usage:', JSON.stringify(result.usage));
   } catch (err) {
     console.error(`  FAILED: ${err.message}`);
   }
 }
 
 async function testGoogle() {
-  console.log('\n--- Testing Google Imagen (nano-banana-2) ---');
+  console.log('\n--- Testing Google (nano-banana-3) ---');
   try {
     const { generate } = await import('../services/providers/google.js');
     const result = await generate(TEST_PROMPT);
@@ -27,7 +28,7 @@ async function testGoogle() {
 }
 
 async function testBFL() {
-  console.log('\n--- Testing Black Forest Labs / Replicate (flux-2) ---');
+  console.log('\n--- Testing Black Forest Labs / Replicate (flux-3.1) ---');
   try {
     const { generate } = await import('../services/providers/blackForestLabs.js');
     const result = await generate(TEST_PROMPT);
