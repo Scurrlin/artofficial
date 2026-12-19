@@ -8,10 +8,11 @@ A full MERN stack [AI image generator](https://www.artofficial.fun/) featuring c
 * Nano Banana 3 (Google)
 * FLUX 3.1 (Black Forest Labs)
 * Cloudinary
-* React.js
+* React 19 + Vite
+* Tailwind CSS 4
 * MongoDB
 * Express
-* Node.js
+* Node.js 24 (pinned in `.nvmrc`)
 * Hostinger
 
 ## Environment Variables
@@ -23,6 +24,8 @@ VITE_BACKEND_URL="https://your-backend-url.com"
 ```
 
 ### Server (`server/.env`)
+
+`npm start` and `npm run dev` load this file with Node's built-in `--env-file-if-exists` flag, so there is no dotenv dependency. On Render, set these in the dashboard instead.
 
 ```
 OPENAI_API_KEY=your-openai-api-key

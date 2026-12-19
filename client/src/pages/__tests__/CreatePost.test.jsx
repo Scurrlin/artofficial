@@ -10,7 +10,7 @@ vi.mock('react-hot-toast', () => ({
 }));
 
 vi.mock('lottie-react', () => ({
-  default: () => <div data-testid="lottie-mock" />,
+  Lottie: () => <div data-testid="lottie-mock" />,
 }));
 
 const renderCreatePost = (props = {}) =>

@@ -1,7 +1,6 @@
-import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 
-dotenv.config();
+process.loadEnvFile();
 
 async function migrate() {
   await mongoose.connect(process.env.MONGODB_URL);

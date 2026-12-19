@@ -1,11 +1,8 @@
 import express from 'express';
-import * as dotenv from 'dotenv';
 import { v2 as cloudinary } from 'cloudinary';
 import Post from '../mongodb/models/post.js';
 import GeneratedImage, { hashImage } from '../mongodb/models/generatedImage.js';
 import { isValidModel } from '../services/imageService.js';
-
-dotenv.config();
 
 const router = express.Router();
 

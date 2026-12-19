@@ -4,490 +4,445 @@ import {
   GuideTab,
   GuideFrame,
   GuidePrompt,
-  GuideAccordionGroup,
-  GuideAccordion,
   GuideCallout,
   GuideImage,
 } from '../../components/guide';
 
-const CDN = 'https://res.cloudinary.com/dc8nheiuw/image/upload/guides/nano';
+const CDN = 'https://res.cloudinary.com/dc8nheiuw/image/upload/guides/nano-banana-3';
 
-const nanoModel = `${CDN}/nano-model.png`;
-const chairSketch = `${CDN}/chair-sketch.jpg`;
-const manAndWoman = `${CDN}/man-and-woman.jpg`;
-const couch = `${CDN}/couch.jpg`;
-const californiaWeather = `${CDN}/california-weather.png`;
-const korean = `${CDN}/korean.jpg`;
-const newYork = `${CDN}/new-york.png`;
-const originalDrink = `${CDN}/original-drink.jpg`;
-const originalMan = `${CDN}/original-man.jpg`;
-const originalPhoto = `${CDN}/original-photo.jpg`;
-const whiteBanana = `${CDN}/white-banana.jpg`;
-const originalHeadphones = `${CDN}/original-headphones.jpg`;
+const multiReferenceRoom = `${CDN}/multi-reference-room.png`;
+const preciseEdits = `${CDN}/precise-edits.png`;
+const transparentCutouts = `${CDN}/transparent-cutouts.png`;
+const transparentStickers = `${CDN}/transparent-stickers.png`;
+const layerAd = `${CDN}/layer-decomposition-ad.png`;
+const layerParallax = `${CDN}/layer-decomposition-parallax.png`;
+const layeredSvg = `${CDN}/layered-svg.png`;
+const hexBrandColors = `${CDN}/hex-brand-colors.png`;
+const fontMatching = `${CDN}/font-matching.png`;
+const localization = `${CDN}/localization.png`;
+const multiTurnSession = `${CDN}/multi-turn-session.png`;
+const sparkToBrand = `${CDN}/spark-to-brand.png`;
+const upscale8k = `${CDN}/upscale-8k.png`;
+const groundedInfographic = `${CDN}/grounded-infographic.png`;
+const cadToPhoto = `${CDN}/cad-to-photo.png`;
+const filmStoryboard = `${CDN}/film-storyboard.png`;
 
-const PROSE = 'prose prose-lg prose-invert max-w-none prose-headings:text-white prose-p:text-white/80 prose-strong:text-white prose-code:bg-white/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-white/90 prose-code:before:content-none prose-code:after:content-none prose-pre:bg-white/10 prose-pre:text-white/90 prose-a:text-[#6dadeb] prose-blockquote:border-[#6dadeb] prose-blockquote:text-white/70 prose-hr:border-white/20 prose-li:text-white/80 prose-th:text-white/90 prose-td:text-white/70 prose-thead:border-white/20 prose-tr:border-white/10';
+const SOURCE_URL = 'https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana';
+
+const PROSE = 'prose prose-lg prose-invert max-w-none prose-headings:text-white prose-p:text-white/80 prose-strong:text-white prose-code:bg-white/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-sm prose-code:text-white/90 prose-code:before:content-none prose-code:after:content-none prose-pre:bg-white/10 prose-pre:text-white/90 prose-a:text-[#6dadeb] prose-blockquote:border-[#6dadeb] prose-blockquote:text-white/70 prose-hr:border-white/20 prose-li:text-white/80 prose-th:text-white/90 prose-td:text-white/70 prose-thead:border-white/20 prose-tr:border-white/10';
+
+const Formula = ({ parts }) => (
+  <p>
+    <strong>Formula:</strong>{' '}
+    {parts.map((part, i) => (
+      <React.Fragment key={part}>
+        {i > 0 && ' + '}
+        <code>[{part}]</code>
+      </React.Fragment>
+    ))}
+  </p>
+);
 
 const NanoGuide = () => (
   <article className={PROSE}>
-    <h1 className="gradient-knockout">Nano Banana Prompting Guide</h1>
+    <h1 className="gradient-knockout">Nano Banana 3 Prompting Guide</h1>
     <p>
       <em>
-        Built on the Gemini&nbsp;3 family of models, Nano Banana models apply deep reasoning
-        capabilities to fully understand your prompt before generating an image. This guide
-        shares exactly what we learned testing Nano Banana&nbsp;2 and Nano Banana Pro against
-        every use case we could imagine.
+        Nano Banana&nbsp;3 is Google&rsquo;s most capable image model so far. It understands the
+        separate objects, depth layers, lettering, and brand details inside a picture, which makes
+        it far easier to change one thing without disturbing the rest. This guide walks through the
+        prompt patterns that get the most out of it.
       </em>
     </p>
 
     <GuideCallout variant="info">
       <strong>What you&rsquo;ll learn:</strong>
       <ul className="mt-3 ml-1 space-y-1 list-disc pl-4">
-        <li>Model overview</li>
-        <li>Full tech specs breakdown</li>
-        <li>Best practices for effective prompting</li>
-        <li>Five prompting frameworks</li>
-        <li>How Nano Banana works with Veo and Lyria</li>
+        <li>What&rsquo;s new in Nano Banana 3</li>
+        <li>Capabilities at a glance</li>
+        <li>Prompting basics</li>
+        <li>Four habits for reliable prompts</li>
+        <li>Seven prompting frameworks</li>
+        <li>Quick fixes for common issues</li>
       </ul>
     </GuideCallout>
 
-    {/* ──────────────── Model Overview ──────────────── */}
-    <h2>Model Overview</h2>
-    <p>
-      Nano Banana models are advanced image generation and editing models that use real-world
-      knowledge and deep reasoning capabilities to deliver precise, rich visual results.
-      Nano Banana&nbsp;2 shines in three key areas:
-    </p>
-
-    <h3>More Accurate Visuals</h3>
-    <p>
-      Nano Banana&nbsp;2 is powered by real-time information and images from web search. This means
-      better educational tools, localized marketing, travel apps, and more.
-    </p>
-
-    <h3>Fast, Pro-Level Features</h3>
-    <p>
-      Premium features unlocked &mdash; from text rendering and translations, to upscaling to 2K/4K.
-      Your creative teams can build cohesive narratives, storyboards, and product mockups.
-    </p>
-
-    <h3>Precision Control</h3>
+    {/* ──────────────── What's New ──────────────── */}
+    <h2>What&rsquo;s New in Nano Banana 3</h2>
 
     <GuideCallout variant="note">
       <strong>Art/official currently generates all images in a 1:1 square format. Any aspect-ratio requests in your prompt will not be considered.</strong>
     </GuideCallout>
 
-    <p>
-      Generate or edit images to fit any project requirement, with native support for 16:9, 9:16,
-      2:1, and more. Expect vibrant lighting and richer textures, whether you&rsquo;re generating
-      posters, marketing mockups, or ads.
-    </p>
+    <ul>
+      <li><strong>Precise edits:</strong> Change one region by describing it, by drawing circles and arrows on the image, or with a mask that freezes everything outside it.</li>
+      <li><strong>Transparent cutouts:</strong> Stickers, logos, and isolated products on real transparency, including soft shadows and fine edges.</li>
+      <li><strong>Layer decomposition:</strong> Split a finished image into a clean background plus separate transparent layers you can move, edit, or animate.</li>
+      <li><strong>Layered SVG with editable text:</strong> Ads, posters, and slides whose headlines and numbers stay editable after generation.</li>
+      <li><strong>Color and font control:</strong> Exact HEX colors, named or uploaded reference fonts, and labels that wrap correctly around 3D packaging.</li>
+      <li><strong>Long editing sessions:</strong> Faces, products, and room geometry hold steady across many rounds of edits.</li>
+      <li><strong>Up to 8K and real-world grounding:</strong> Native 1K and 2K output with upscaling to 8K, plus visuals grounded in web search, video, or PDFs.</li>
+    </ul>
 
-    {/* ──────────────── Tech Specs ──────────────── */}
-    <h2>Breakdown of Tech Specs</h2>
-    <p>
-      Here is a breakdown of what Nano Banana&nbsp;2 and Nano Banana Pro can handle via
-      the API and Vertex&nbsp;AI.
-    </p>
+    <GuideFrame caption="Several reference images combined to stage one room">
+      <GuideImage className="w-full" src={multiReferenceRoom} alt="Furniture and decor references combined into a single staged living room" aspectRatio="2200 / 1466" />
+    </GuideFrame>
+
+    {/* ──────────────── Capabilities ──────────────── */}
+    <h2>Capabilities at a Glance</h2>
 
     <table>
       <thead>
         <tr>
           <th>Feature</th>
-          <th>Nano Banana 2 (Gemini 3.1 Flash Image)</th>
-          <th>Nano Banana Pro (Gemini 3 Pro Image)</th>
+          <th>Nano Banana 3</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>Context window</strong></td>
-          <td>131,072 input tokens</td>
-          <td>65,536 input tokens</td>
-        </tr>
-        <tr>
-          <td><strong>Output tokens</strong></td>
-          <td colSpan={2}>32,768 max</td>
-        </tr>
-        <tr>
-          <td><strong>Resolutions</strong></td>
-          <td>0.5K, 1K, 2K, 4K</td>
-          <td>1K, 2K, 4K</td>
-        </tr>
-        <tr>
-          <td><strong>Aspect ratios</strong></td>
-          <td>1:1, 3:2, 2:3, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9, 1:4, 4:1, 1:8, 8:1</td>
-          <td>1:1, 3:2, 2:3, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9</td>
-        </tr>
-        <tr>
-          <td><strong>Image inputs</strong></td>
-          <td colSpan={2}>Up to 14 reference images per prompt (PNG, JPEG, WebP, HEIC, HEIF)</td>
-        </tr>
-        <tr>
-          <td><strong>Document inputs</strong></td>
-          <td colSpan={2}>Text &amp; PDF &mdash; 50&nbsp;MB via API / Cloud Storage, 7&nbsp;MB via console</td>
+          <td><strong>Inputs</strong></td>
+          <td>Text, multiple reference images (PNG, JPEG, WebP, HEIC, HEIF), video (MP4 or YouTube links), and PDFs</td>
         </tr>
         <tr>
           <td><strong>Outputs</strong></td>
-          <td colSpan={2}>Text and images</td>
+          <td>Standard images, transparent PNG cutouts, multi-layer PNG stacks, and layered SVGs with editable text</td>
         </tr>
         <tr>
-          <td><strong>Knowledge cutoff</strong></td>
-          <td colSpan={2}>January 2025</td>
+          <td><strong>Resolutions</strong></td>
+          <td>1K and 2K native, upscaling to 4K and 8K</td>
+        </tr>
+        <tr>
+          <td><strong>Aspect ratios</strong></td>
+          <td>14 presets, including 1:1, 4:5, 16:9, 9:16, and 21:9, plus custom ratios like 2:1</td>
+        </tr>
+        <tr>
+          <td><strong>Thinking levels</strong></td>
+          <td>Minimal for quick drafts, medium (default) for everyday work, high for dense text, fine detail, and aligned layers</td>
         </tr>
         <tr>
           <td><strong>Live data</strong></td>
-          <td colSpan={2}>Real-time information from web search</td>
+          <td>Grounded in Gemini&rsquo;s world knowledge and web search</td>
         </tr>
         <tr>
           <td><strong>Trust &amp; safety</strong></td>
-          <td colSpan={2}>C2PA Content Credentials + SynthID watermark</td>
+          <td>C2PA Content Credentials + SynthID watermark</td>
         </tr>
       </tbody>
     </table>
 
-    {/* ──────────────── Best Practices ──────────────── */}
-    <h2>Best Practices for Effective Prompting</h2>
-    <p>
-      When it comes to effective prompting, there are a few ways to ensure the visual you get
-      is the visual you asked for:
-    </p>
+    {/* ──────────────── Basics ──────────────── */}
+    <h2>Prompting Basics</h2>
     <ul>
       <li>
-        <strong>Be specific:</strong> Provide concrete details on subject, lighting, and composition.
+        <strong>Write a scene, not a keyword list:</strong> Build the prompt as{' '}
+        <code>[Subject]</code> + <code>[Action]</code> + <code>[Location/context]</code> +{' '}
+        <code>[Composition]</code> + <code>[Style]</code>, in full sentences.
       </li>
       <li>
-        <strong>Use positive framing:</strong> Describe what you want, not what you don&rsquo;t want
-        (e.g., &ldquo;empty street&rdquo; instead of &ldquo;no cars&rdquo;).
+        <strong>Brief it like a photographer:</strong> For realism, name the camera, lens, film
+        stock, and light, ask for natural imperfections such as pores and fabric creases, and add a
+        short list of looks to avoid (airbrushing, HDR, CGI sheen).
       </li>
       <li>
-        <strong>Control the camera:</strong> Use photographic and cinematic terms
-        like &ldquo;low angle&rdquo; and &ldquo;aerial view.&rdquo;
+        <strong>Direct the light and mood:</strong> Changing only the lighting, surface, and film
+        cues can move the same product through completely different campaign moods.
       </li>
       <li>
-        <strong>Iterate:</strong> Refine images with follow-up prompts in a conversational manner.
+        <strong>Control optics and style separately:</strong> From one approved image, you can change
+        the focal length or the art medium while keeping the person&rsquo;s likeness and outfit fixed.
       </li>
+      <li>
+        <strong>Prefer positive framing:</strong> Say &ldquo;empty cobblestone street&rdquo; rather
+        than &ldquo;no cars.&rdquo; Save negatives for clean exclusions (&ldquo;no logos&rdquo;) and
+        removals (&ldquo;remove the mug&rdquo;).
+      </li>
+    </ul>
+
+    <GuidePrompt description="A matte ceramic espresso cup with a thin gold rim sits on a travertine counter, steam curling off fresh crema in soft morning window light. Low angle, cup in the left third, open space on the right for text." />
+
+    {/* ──────────────── Four Habits ──────────────── */}
+    <h2>Four Habits for Better Prompts</h2>
+    <ul>
+      <li><strong>Finish every edit with a keep clause:</strong> List what must not change, for example &ldquo;keep the walls, lighting, rug, and camera angle identical; change nothing else.&rdquo;</li>
+      <li><strong>Point at one thing clearly:</strong> Refer to it by position (&ldquo;the lamp on the left&rdquo;), by image number (&ldquo;image 2&rdquo;), or by a colored mark (&ldquo;circled in red&rdquo;). Use a mask when nearby pixels must not move.</li>
+      <li><strong>Turn on the matching mode:</strong> When your tool offers a transparency, SVG, or upscale option, switch it on and repeat the request in the prompt.</li>
+      <li><strong>Branch from a master, upscale last:</strong> Draft at 1K&ndash;2K, make variants one or two steps from your best image instead of long chains, and upscale at the very end.</li>
     </ul>
 
     <GuideCallout variant="tip">
-      Start a prompt with a <strong>strong verb</strong> that tells the model the primary operation
-      you want to perform.
+      If an edit keeps changing areas you didn&rsquo;t ask about, the keep clause is usually the missing piece.
     </GuideCallout>
 
-    {/* ──────────────── Five Prompting Frameworks ──────────────── */}
-    <h2>Five Prompting Frameworks</h2>
+    {/* ──────────────── Frameworks ──────────────── */}
+    <h2>Seven Prompting Frameworks</h2>
 
-    {/* ── 1. Image Generation ── */}
-    <h3>1. Image Generation</h3>
+    {/* ── 1. Precise edits ── */}
+    <h3>1. Precise Edits: Prompt, Sketch, or Mask</h3>
     <p>
-      When generating an image, your prompt structure depends entirely on whether you are using
-      reference images or relying solely on text.
+      Use the lightest control that does the job: words alone for color, material, or finish swaps;
+      drawn marks to show placement; a mask when a product, face, or layout must stay locked.
     </p>
 
     <GuideTabs>
-      <GuideTab title="Text-to-Image">
-        <h4>Text-to-Image Generation (Without References)</h4>
-        <br />
-        <p>
-          When starting with a blank canvas, you are the director. A simple list of keywords
-          won&rsquo;t cut it; you need to describe the scene narratively.
-        </p>
-        <br />
-        <p>
-          <strong>Formula:</strong>{' '}
-          <code>[Subject]</code> + <code>[Action]</code> + <code>[Location/context]</code> +{' '}
-          <code>[Composition]</code> + <code>[Style]</code>
-        </p>
-
-        <GuidePrompt description="A striking fashion model wearing a tailored brown dress, sleek boots, and holding a structured handbag. Posing with a confident, statuesque stance, slightly turned. A seamless, deep cherry red studio backdrop. Medium-full shot, center-framed. Fashion magazine style editorial, shot on medium-format analog film, pronounced grain, high saturation, cinematic lighting effect.">
-          <ul className="list-disc pl-4 space-y-1">
-            <li><strong>Subject:</strong> fashion model in tailored brown dress</li>
-            <li><strong>Action:</strong> confident statuesque pose</li>
-            <li><strong>Location:</strong> cherry red studio backdrop</li>
-            <li><strong>Composition:</strong> medium-full, center-framed</li>
-            <li><strong>Style:</strong> editorial, medium-format analog film</li>
-          </ul>
-        </GuidePrompt>
-
-        <GuideFrame borderless>
-          <GuideImage className="w-full guide-image-bg-black" src={nanoModel} alt="Fashion model in tailored brown dress on cherry red backdrop — editorial style" aspectRatio="1 / 1" />
-        </GuideFrame>
+      <GuideTab title="Prompt">
+        <Formula parts={['Change', 'Target', 'Material/color details', 'Keep clause']} />
+        <GuidePrompt description="Re-cover the cobalt sofa in warm terracotta bouclé (#C86D49) and replace the green marble plinth with honed travertine. Leave the glass lamp, vases, terrazzo floor, daylight, and camera angle exactly as they are." />
       </GuideTab>
-
-      <GuideTab title="Multimodal">
-        <h4>Multimodal Generation (With References)</h4>
-        <br />
-        <p>
-          Gemini allows you to combine multiple reference images to guide the final output.
-          This is perfect for maintaining character consistency or merging a specific product
-          into a new environment.
-        </p>
-        <br />
-        <p>
-          <strong>Formula:</strong>{' '}
-          <code>[Reference images]</code> + <code>[Relationship instruction]</code> +{' '}
-          <code>[New scenario]</code>
-        </p>
-
-        <GuidePrompt description="Using the attached napkin sketch as the structure and the attached fabric sample as the texture, transform this into a high-fidelity 3D armchair render. Place it in a sun-drenched, minimalist living room.">
-          <ul className="list-disc pl-4 space-y-1">
-            <li><strong>References:</strong> napkin sketch + fabric sample</li>
-            <li><strong>Relationship:</strong> structure + texture</li>
-            <li><strong>Scenario:</strong> 3D armchair in minimalist living room</li>
-          </ul>
-        </GuidePrompt>
-
-        <GuideCallout variant="note">
-          Nano Banana generated the source images for these examples as well.
-        </GuideCallout>
-
-        <GuideFrame caption="Napkin sketch + fabric sample → 3D armchair render" bg="white" padded>
-          <GuideImage className="w-full rounded-lg" src={chairSketch} alt="Napkin sketch and fabric sample combined into a 3D armchair render in a minimalist living room" aspectRatio="1999 / 1653" objectFit="contain" />
-        </GuideFrame>
+      <GuideTab title="Sketch">
+        <Formula parts={['Annotated image', 'Meaning of each mark', 'Remove all marks', 'Keep clause']} />
+        <GuidePrompt description="Move the leather lounge chair inside the dashed blue circle over to the window where the blue arrow points, turned toward the coffee table. Swap the wooden cube circled in red for a brushed-chrome arc floor lamp. Erase every drawn mark and match the room's daylight and shadows." />
+      </GuideTab>
+      <GuideTab title="Mask">
+        <Formula parts={['Base image', 'Same-size mask', 'Product reference', 'What fills the mask', 'Keep clause']} />
+        <GuidePrompt description="Inside the mask only, replace the jeans with the pleated black wool midi skirt from image 2. Keep the leather coat, the pose, and the concrete steps unchanged." />
       </GuideTab>
     </GuideTabs>
 
-    {/* ── 2. Image Editing ── */}
-    <h3>2. Image Editing</h3>
-    <p>
-      Editing requires a different mindset than generating. You already have a base image;
-      your prompt needs to focus on <strong>what is changing</strong> and{' '}
-      <strong>what is staying the same</strong>.
-    </p>
-
-    <GuideTabs>
-      <GuideTab title="Conversational Editing">
-        <h4>Conversational Editing (Without New References)</h4>
-        <br />
-        <p>
-          When you generate an image and want to tweak it conversationally:
-        </p>
-        <br />
-        <p>
-          <strong>Semantic masking (inpainting):</strong> You can define
-          a &ldquo;mask&rdquo; through text to edit a specific part of an image while leaving the
-          rest untouched.
-        </p>
-
-        <GuideCallout variant="tip">
-          Be explicit about what to keep exactly the same.
-        </GuideCallout>
-
-        <GuidePrompt description="Remove the man from the photo." />
-
-        <GuideFrame caption="Before & after: man removed from photo" bg="white" padded>
-          <GuideImage className="w-full rounded-lg" src={manAndWoman} alt="Before and after comparison — man removed from photo" aspectRatio="1577 / 1800" objectFit="contain" />
-        </GuideFrame>
-      </GuideTab>
-
-      <GuideTab title="Composition &amp; Style Transfer">
-        <h4>Composition and Style Transfer (With New References)</h4>
-        <br />
-        <p>Bring new images into the prompt to alter an existing one:</p>
-        <br />
-        <ul className="list-disc pl-4 space-y-1">
-          <li>
-            <strong>Adding elements:</strong> Upload a base image and an object image, and tell
-            the model to combine them.
-          </li>
-          <li>
-            <strong>Style transfer:</strong> Upload a photo and ask the model to recreate its exact
-            content in a different artistic style, such as transforming a photo of a modern city
-            street into a Van Gogh-style painting.
-          </li>
-        </ul>
-
-        <GuideFrame caption="Composition: adding elements" bg="white" padded>
-          <GuideImage className="w-full rounded-lg" src={couch} alt="Composition example — adding elements to a scene" aspectRatio="1300 / 461" objectFit="contain" />
-        </GuideFrame>
-        <GuideFrame caption="Style transfer: reimagine photos in different ways" bg="white" padded>
-          <GuideImage className="w-full rounded-lg" src={originalPhoto} alt="Style transfer example" aspectRatio="1999 / 1124" objectFit="contain" />
-        </GuideFrame>
-      </GuideTab>
-    </GuideTabs>
-
-    {/* ── 3. Real-time Information ── */}
-    <h3>3. Real-Time Information from Web Search</h3>
-    <p>
-      Gemini Image models can actively search the web to generate images based on real-time
-      information. Instead of describing a fictional scene, you instruct the model to retrieve
-      real-world data and then specify how to visualize it.
-    </p>
-    <p>
-      <strong>Formula:</strong>{' '}
-      <code>[Source / Search request]</code> + <code>[Analytical task]</code> +{' '}
-      <code>[Visual translation]</code>
-    </p>
-
-    <GuidePrompt description="Search for current weather and date in San Francisco. Analytically, use this data to modify the scene (e.g., if raining, make it look grey and rainy). Visualize this in a miniature city-in-a-cup concept embedded within a realistic, modern smartphone UI.">
-      <ul className="list-disc pl-4 space-y-1">
-        <li><strong>Source:</strong> current SF weather</li>
-        <li><strong>Analysis:</strong> modify scene to match conditions</li>
-        <li><strong>Visual:</strong> city-in-a-cup on smartphone UI</li>
-      </ul>
-    </GuidePrompt>
-
-    <GuideFrame borderless>
-      <GuideImage className="w-full guide-image-bg-black" src={californiaWeather} alt="City-in-a-cup smartphone UI — weather-reactive visualization" aspectRatio="1 / 1" />
+    <GuideFrame caption="Top: inputs. Bottom: results for a prompt edit, a sketch edit, and a mask edit">
+      <GuideImage className="w-full" src={preciseEdits} alt="Three before-and-after pairs: a sofa recolor, a sketched furniture move, and a masked skirt swap" aspectRatio="2200 / 927" />
     </GuideFrame>
 
-    <GuideCallout variant="info">
-      Nano Banana&nbsp;2 is powered by real-time information and images from web search. This
-      feature is coming soon to Vertex&nbsp;AI, and will help your teams create more accurate
-      visuals.
+    <GuideCallout variant="tip">
+      Cover the old object&rsquo;s shadow and reflection in the mask too, with a little margin, so nothing is left behind. Keep mask edits at 2K or below and upscale afterward.
     </GuideCallout>
 
-    {/* ── 4. Text Rendering & Localization ── */}
-    <h3>4. Text Rendering &amp; Localization</h3>
+    {/* ── 2. Transparency ── */}
+    <h3>2. Transparent Images and Cutouts</h3>
     <p>
-      Nano Banana&nbsp;2 and Nano Banana Pro excel at rendering sharp, legible text for impactful
-      posters, diagrams, and product mockups. They support state-of-the-art multilingual text
-      generation in over 10 languages.
+      Create isolated products, stickers, and logos on real transparency, or pull individual items
+      out of a lifestyle photo.
     </p>
-    <p>To get the best typographic results, follow these rules:</p>
-    <ul>
-      <li>
-        <strong>Use quotes:</strong> Enclose your desired words in quotes
-        (e.g., &ldquo;Happy Birthday&rdquo; or &ldquo;URBAN EXPLORER&rdquo;).
-      </li>
-      <li>
-        <strong>Choose a font:</strong> Describe the typography style or name of the font.
-        Prompt for a &ldquo;bold, white, sans-serif font&rdquo; or &ldquo;Century Gothic 12px font.&rdquo;
-      </li>
-      <li>
-        <strong>Translate and localize:</strong> Write your prompt in one language and specify a
-        target language for the text output.
-      </li>
-      <li>
-        <strong>Text-first hack:</strong> When generating text for an image, Gemini Image models
-        work best if you first converse with it to generate the text concepts, and then ask for
-        an image with that text.
-      </li>
-    </ul>
+    <Formula parts={['Subject or extraction target', 'Transparent background', 'Border, margin, and edges', 'Reconstruction rule']} />
 
     <GuideTabs>
-      <GuideTab title="Product Mockup">
-        <GuidePrompt description='A high-end, glossy commercial beauty shot of a sleek, minimalist nude-colored face moisturizer jar resting on a warm studio background. The lighting is soft and radiant. Next to the product, render three lines of text with the following exact styling: For the top line, the word "GLOW" in a flowing, elegant Brush Script font. For the middle line, the text "10% OFF" in a heavy, blocky Impact font. For the bottom line, the text "Your First Order" in a thin, minimalist Century Gothic font. Then translate the text into Korean and Arabic.' />
-
-        <GuideFrame caption="Multilingual text rendering: English, Korean & Arabic" bg="white" padded>
-          <GuideImage className="w-full rounded-lg" src={korean} alt="Moisturizer mockup rendered in English, Korean, and Arabic" aspectRatio="1200 / 379" objectFit="contain" />
+      <GuideTab title="Extraction">
+        <GuidePrompt description="Pull every clothing item out of this street-style photo onto a transparent background. Rebuild any hidden parts as if on an invisible mannequin, with crisp edges and no cast shadow." />
+        <GuideFrame caption="Garments extracted from one photo onto transparency">
+          <GuideImage className="w-full" src={transparentCutouts} alt="Street-style photo with each garment extracted as a separate transparent cutout" aspectRatio="2200 / 1070" />
         </GuideFrame>
       </GuideTab>
-
-      <GuideTab title="Typographic Poster">
-        <GuidePrompt description='A typographic poster with a solid black background, bold letters spell "New York", filling the center of the frame. The text acts as a cut-out window. A photograph of New York skyline is visible ONLY inside the letterforms.' />
-
-        <GuideFrame caption="Typographic poster: New York skyline through letterforms" borderless>
-          <GuideImage className="w-full guide-image-bg-black" src={newYork} alt="New York typographic poster — skyline through letterforms" aspectRatio="1 / 1" />
+      <GuideTab title="Die-cut stickers">
+        <GuidePrompt description='Matte vinyl die-cut sticker: a round cobalt (#1626C7) and white badge with a small vermilion (#FF4D00) dot, reading "99.99% UPTIME" and "GLOBAL CLOUD", with a thick even white contour. Crisp edges, generous margin, transparent background, no cast shadow.' />
+        <GuideFrame caption="A set of stickers generated on transparency">
+          <GuideImage className="w-full" src={transparentStickers} alt="Six die-cut stickers on a transparent checkerboard" aspectRatio="2200 / 905" />
         </GuideFrame>
       </GuideTab>
     </GuideTabs>
 
-    {/* ── 5. Prompting Like a Creative Director ── */}
-    <h3>5. Prompting Like a Creative Director</h3>
+    <GuideCallout variant="tip">
+      Leave out words like &ldquo;floor&rdquo; or &ldquo;plinth,&rdquo; which fight the transparency. Ask for &ldquo;no cast shadow&rdquo; for clean assets, or a &ldquo;soft, semi-transparent contact shadow&rdquo; when you want them ready to drop in. Mention gaps that should stay see-through, like the inside of a handle.
+    </GuideCallout>
+
+    {/* ── 3. Layers ── */}
+    <h3>3. Layer Decomposition</h3>
     <p>
-      To elevate your results from good to breathtaking, you need to stop typing keywords and
-      start directing the scene. The Gemini image models offer studio-quality controls.
+      Break a finished image into a cleanly filled background and aligned transparent layers. Hidden
+      text or scenery behind the foreground gets rebuilt, so you can rearrange the design or animate
+      it without generating again.
+    </p>
+    <Formula parts={['Decompose this image', 'Clean background', 'Named layers', 'Rebuild hidden parts', 'Preserve positions']} />
+
+    <GuideTabs>
+      <GuideTab title="Ad remix">
+        <GuidePrompt description='Split this poster into 4 aligned layers on the original canvas: (1) the plaster wall and window shadow, cleanly filled in; (2) only the "MOTION" headline, with the letters hidden behind the shoe restored; (3) only the floating shoe; (4) the small corner text. Keep every layer at its exact original position and size.' />
+        <GuideFrame caption="A finished ad split into editable layers, then recomposed">
+          <GuideImage className="w-full" src={layerAd} alt="Shoe ad separated into background, headline, product, and text layers" aspectRatio="2200 / 1510" />
+        </GuideFrame>
+      </GuideTab>
+      <GuideTab title="Parallax layers">
+        <GuidePrompt description="Split this game key art into 4 aligned depth layers for parallax: (1) sky, mountains, and valley with the bridge, traveler, and trees removed; (2) only the stone bridge, with the arch behind the traveler rebuilt; (3) only the traveler and the cliff ledge; (4) only the foreground pine and ferns. Keep original positions and scale." />
+        <GuideFrame caption="Key art separated into depth layers for a parallax effect">
+          <GuideImage className="w-full" src={layerParallax} alt="Fantasy landscape separated into four depth layers" aspectRatio="2200 / 927" />
+        </GuideFrame>
+      </GuideTab>
+    </GuideTabs>
+
+    <GuideCallout variant="tip">
+      Name every object or plane you want on its own layer; anything unnamed stays in the background. Ask outright for hidden areas to be restored, and use high thinking so layers stay in place instead of coming back enlarged and centered.
+    </GuideCallout>
+
+    {/* ── 4. SVG ── */}
+    <h3>4. Layered SVG with Editable Text</h3>
+    <p>
+      Generate a design, or convert an existing one, into an SVG with live text and movable image
+      layers. Headlines, stats, and translations can then be changed in a design tool with no new
+      generations.
+    </p>
+    <Formula parts={['Layered design + format', 'Each quoted text string + its role', 'Font and HEX colors', 'Clean imagery']} />
+
+    <GuidePrompt description='Turn this portrait of a man in over-ear headphones into a layered 16:9 ad with editable text. On the left, in warm white (#FAF5EE) Google Sans Display: headline "In your own world." and a smaller line beneath it, "Noise-canceling headphones". Leave the subject, room, and lighting untouched. No other text.' />
+
+    <GuideFrame caption="Ads and slides with live, editable text layers">
+      <GuideImage className="w-full" src={layeredSvg} alt="Layered SVG ad and slide with editable text layers called out" aspectRatio="2200 / 1272" />
+    </GuideFrame>
+
+    <GuideCallout variant="tip">
+      Say &ldquo;layered&rdquo; and &ldquo;editable text&rdquo; explicitly, and quote each piece of copy with its role (headline, stat, button). Stick to standard or web fonts; proprietary fonts fall back to the closest match.
+    </GuideCallout>
+
+    {/* ── 5. Brand ── */}
+    <h3>5. Brand Control: Colors, Packaging, Fonts, and Localization</h3>
+    <p>
+      Swap vague words like &ldquo;brand red&rdquo; or &ldquo;clean serif&rdquo; for HEX values,
+      named fonts, uploaded type specimens, or flat label artwork that the model wraps onto 3D
+      packaging.
     </p>
 
-    <GuideAccordionGroup>
-      <GuideAccordion title="1. Design Your Lighting">
-        <p>Tell the model exactly how the scene is illuminated.</p>
-        <br />
-        <ul className="list-disc pl-4 space-y-1">
-          <li>
-            <strong>Studio setups:</strong> Ask for a &ldquo;three-point softbox setup&rdquo; to
-            evenly light a product.
-          </li>
-          <li>
-            <strong>Dramatic effects:</strong> Prompt for &ldquo;Chiaroscuro lighting with harsh,
-            high contrast&rdquo; or &ldquo;Golden hour backlighting creating long shadows.&rdquo;
-          </li>
-        </ul>
-        <GuideFrame caption="Lighting techniques: softbox setup & chiaroscuro / golden hour" bg="white" padded>
-          <GuideImage className="w-full rounded-lg" src={originalDrink} alt="Lighting examples — three-point softbox setup and chiaroscuro golden hour" aspectRatio="55 / 16" objectFit="contain" />
+    <GuideTabs>
+      <GuideTab title="HEX colors">
+        <GuidePrompt description="Step 1: Wrap the label from image 2 around the blank can in image 1, printed in satin #E2F13B with cobalt #1626C7 text. Leave the silver lid bare and let the lettering bend under the water droplets.">
+          Step 2: Branch new flavors in one step, each with its own HEX color, including a crushed can with the lettering creased across the dents.
+        </GuidePrompt>
+        <GuideFrame caption="A flat label wrapped onto cans, then branched into exact HEX flavors">
+          <GuideImage className="w-full" src={hexBrandColors} alt="Drink cans in several exact brand colors, one crushed" aspectRatio="2200 / 1074" />
         </GuideFrame>
-      </GuideAccordion>
+      </GuideTab>
+      <GuideTab title="Font matching">
+        <GuidePrompt description='Re-set only the words "NEXT" and "RISE" in image 1 in the heavy slab serif shown in image 2. Keep their size, color, and lighting identical.' />
+        <GuideFrame caption="Headline re-set to match an uploaded type specimen">
+          <GuideImage className="w-full" src={fontMatching} alt="Poster headline before and after matching a slab-serif font specimen" aspectRatio="1600 / 386" />
+        </GuideFrame>
+      </GuideTab>
+      <GuideTab title="Localization">
+        <GuidePrompt description="Translate every piece of English text on this slide into Spanish, including the tiny label printed on the aluminum dial. Keep the grid, the orange knob, and the shadow identical." />
+        <GuideFrame caption="One slide localized while the layout and product stay fixed">
+          <GuideImage className="w-full" src={localization} alt="Product slide shown in English and translated versions" aspectRatio="2200 / 1543" />
+        </GuideFrame>
+      </GuideTab>
+    </GuideTabs>
 
-      <GuideAccordion title="2. Choose Your Camera, Lens &amp; Focus">
-        <p>Use specific hardware and photographic terminology to control depth, distortion, and perspective.</p>
-        <br />
-        <ul className="list-disc pl-4 space-y-1">
-          <li>
-            <strong>Hardware:</strong> Dictate the exact camera type to change the visual DNA of the
-            image. Ask for the shot to be taken on a GoPro for an immersive, distorted action feel,
-            a Fujifilm camera for authentic color science, or a cheap disposable camera for a raw,
-            nostalgic flash aesthetic.
-          </li>
-          <li>
-            <strong>Lens:</strong> Force the perspective by explicitly requesting a &ldquo;low-angle
-            shot with a shallow depth of field (f/1.8).&rdquo; For vast scale, ask for
-            a &ldquo;wide-angle lens.&rdquo; For intricate details, specify a &ldquo;macro lens.&rdquo;
-          </li>
-        </ul>
-        <GuideFrame caption="Camera emulation: GoPro, Fujifilm & disposable camera styles" bg="white" padded>
-          <GuideImage className="w-full rounded-lg" src={originalMan} alt="Camera emulation comparison — GoPro, Fujifilm color science, and disposable camera styles" aspectRatio="550 / 169" objectFit="contain" />
-        </GuideFrame>
-      </GuideAccordion>
+    <GuideCallout variant="tip">
+      For packaging, start from an evenly lit blank product and a flat label, then describe the surface: curve or creases, ink finish, bare metal rims, condensation. Quote product terms in translations, and use high thinking for curved text.
+    </GuideCallout>
 
-      <GuideAccordion title="3. Define Color Grading &amp; Film Stock">
-        <p>The texture and color of the final image set the emotional tone.</p>
-        <br />
-        <ul className="list-disc pl-4 space-y-1">
-          <li>
-            For a nostalgic or gritty vibe, tell the model to render the image &ldquo;as if
-            on 1980s color film, slightly grainy.&rdquo;
-          </li>
-          <li>
-            For a modern, moody aesthetic, ask for &ldquo;Cinematic color grading
-            with muted teal tones.&rdquo;
-          </li>
-        </ul>
-        <GuideFrame caption="Color grading: 1980s film & cinematic muted teal" bg="white" padded>
-          <GuideImage className="w-full rounded-lg" src={originalHeadphones} alt="Color grading comparison — 1980s film grain and modern cinematic muted teal" aspectRatio="25 / 8" objectFit="contain" />
-        </GuideFrame>
-      </GuideAccordion>
+    {/* ── 6. Multi-turn ── */}
+    <h3>6. Long Editing Sessions and Multi-Turn Consistency</h3>
+    <p>
+      Nano Banana&nbsp;3 keeps room geometry, product proportions, brand colors, and likeness stable
+      across many edits, so you can work through client revisions step by step or grow one idea into
+      a full brand.
+    </p>
+    <Formula parts={['One clear addition or revision', 'Keep clause locking the camera and earlier edits']} />
 
-      <GuideAccordion title="4. Emphasize Materiality &amp; Texture">
-        <p>When generating logos, products, or characters, define their physical makeup.</p>
-        <br />
-        <ul className="list-disc pl-4 space-y-1">
-          <li>
-            Don&rsquo;t just ask for a suit jacket; ask for &ldquo;navy blue tweed.&rdquo;
-          </li>
-          <li>
-            Instead of &ldquo;armor,&rdquo; describe &ldquo;ornate elven plate armor, etched with silver
-            leaf patterns.&rdquo;
-          </li>
-          <li>
-            If you are designing a mockup, specify the surface, like a &ldquo;minimalist ceramic coffee mug.&rdquo;
-          </li>
-        </ul>
-        <GuideFrame caption="You&rsquo;ll go bananas for these cutting-edge texture options" bg="white" padded>
-          <GuideImage className="w-full rounded-lg" src={whiteBanana} alt="Materiality examples" aspectRatio="1800 / 887" objectFit="contain" />
+    <GuideTabs>
+      <GuideTab title="Design session">
+        <p>
+          Starting from an empty shell, each turn adds one thing: an espresso bar, shelving,
+          seating, plants and pendant lights, a cushion swap, morning styling, and finally evening
+          light. Every turn ends with the same instruction:
+        </p>
+        <GuidePrompt description="Keep the exact camera angle, window frames, walls, and everything placed so far identical. Change nothing else." />
+        <GuideFrame caption="Eight turns from one fixed camera angle">
+          <GuideImage className="w-full" src={multiTurnSession} alt="Eight stages of a cafe interior built up turn by turn from an empty room" aspectRatio="1927 / 2200" />
         </GuideFrame>
-      </GuideAccordion>
-    </GuideAccordionGroup>
+      </GuideTab>
+      <GuideTab title="Spark to brand">
+        <p>
+          Two light references, a texture and color &ldquo;spark&rdquo; plus a locked logo, branch
+          into a campaign poster, an unfolded box dieline with exact quoted text, store signage, and
+          a matching product line.
+        </p>
+        <GuideFrame caption="One mood reference and one logo grown into a brand system">
+          <GuideImage className="w-full" src={sparkToBrand} alt="Fragrance brand system: poster, dieline, signage, and product line" aspectRatio="2200 / 1063" />
+        </GuideFrame>
+      </GuideTab>
+    </GuideTabs>
+
+    <GuideCallout variant="tip">
+      Make one change per turn so earlier details stay sharp and rollbacks are easy. Quote every word that should appear on packaging, and give each reference image a numbered role so its background or lighting doesn&rsquo;t leak in.
+    </GuideCallout>
+
+    {/* ── 7. 8K + grounding ── */}
+    <h3>7. 8K Output and Real-World Grounding</h3>
+
+    <GuideTabs>
+      <GuideTab title="8K upscaling">
+        <p>
+          Once a 1K&ndash;2K image is approved, upscale it to 4K or 8K. Upscaling makes no creative
+          changes and needs no prompt, so fine detail such as hairs, veins, and small type comes
+          through faithfully.
+        </p>
+        <GuideFrame caption="Macro detail held through an 8K upscale">
+          <GuideImage className="w-full" src={upscale8k} alt="Bee on a flower with zoomed crops showing detail at 8K" aspectRatio="2100 / 686" />
+        </GuideFrame>
+      </GuideTab>
+      <GuideTab title="Search, video & PDF">
+        <p>
+          Tell the model where to look, what to pull out, and how to show it:{' '}
+          <code>[Source]</code> + <code>[What to pull]</code> + <code>[Visual format]</code>.
+        </p>
+        <GuidePrompt description='Look up typical times and temperatures for fermenting, roasting, conching, and tempering single-origin dark chocolate, then design a five-stage process slide titled "BEAN TO BAR" with a photo card and the verified figures under each stage.' />
+        <GuideFrame caption="An infographic built from web search results">
+          <GuideImage className="w-full" src={groundedInfographic} alt="Bean-to-bar chocolate process infographic with timings and temperatures" aspectRatio="2200 / 1263" />
+        </GuideFrame>
+      </GuideTab>
+    </GuideTabs>
+
+    <GuideCallout variant="warning">
+      Turn on web search when you need current facts, and always double-check generated dates, figures, and citations before publishing.
+    </GuideCallout>
+
+    {/* ──────────────── Quick Fixes ──────────────── */}
+    <h2>Quick Fixes for Common Issues</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Problem</th>
+          <th>Fix</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>An edit changed areas you didn&rsquo;t mention</strong></td>
+          <td>Add a keep clause. If it still drifts, circle the area or use a mask.</td>
+        </tr>
+        <tr>
+          <td><strong>A shadow or bit of the old object remains</strong></td>
+          <td>Grow the mask past the full outline, shadow, and reflection.</td>
+        </tr>
+        <tr>
+          <td><strong>A cutout or layer moved</strong></td>
+          <td>Keep the original aspect ratio, ask to &ldquo;keep exact original position and size,&rdquo; and use high thinking.</td>
+        </tr>
+        <tr>
+          <td><strong>People look plastic or pasted in</strong></td>
+          <td>Describe real skin texture, vary pose and head angle between turns, and say how the scene&rsquo;s light falls on skin and hair.</td>
+        </tr>
+        <tr>
+          <td><strong>Stray lights or unwanted logos</strong></td>
+          <td>Name every light source, and add &ldquo;no logos, no extra text.&rdquo;</td>
+        </tr>
+        <tr>
+          <td><strong>Quality softens over a long chain</strong></td>
+          <td>Branch variants one or two steps from a sharp master, and upscale last.</td>
+        </tr>
+      </tbody>
+    </table>
 
     {/* ──────────────── Go Further ──────────────── */}
     <h2>Go Further</h2>
     <p>
-      Nano Banana Pro and Nano Banana&nbsp;2 are designed to work seamlessly with other generative
-      creation models:
+      The same patterns carry into specialist work, such as splitting a CAD wireframe into a
+      photoreal architectural render, or drawing multi-panel film storyboards with consistent
+      characters and camera notes.
     </p>
 
-    <ol>
-      <li>
-        <strong>Nano Banana + Gemini:</strong> Gemini&nbsp;3 can help you create prompts and provide
-        creative direction.
-      </li>
-      <li>
-        <strong>Nano Banana + Veo:</strong> Create keyframes with Nano Banana to direct an animation,
-        then use Veo to generate the video between them.
-      </li>
-      <li>
-        <strong>Nano Banana + Veo + Lyria:</strong> Generate your project&rsquo;s visuals, then add a
-        custom AI soundtrack with Lyria.
-      </li>
-    </ol>
+    <GuideFrame caption="CAD wireframe to photoreal render in one image">
+      <GuideImage className="w-full" src={cadToPhoto} alt="Architectural wireframe blending into a photorealistic building" aspectRatio="2200 / 1263" />
+    </GuideFrame>
+    <GuideFrame caption="Multi-panel storyboard with locked characters and camera notes">
+      <GuideImage className="w-full" src={filmStoryboard} alt="Illustrated film storyboard panels with camera directions" aspectRatio="2200 / 1263" />
+    </GuideFrame>
+
+    <p>
+      Pair Nano Banana&nbsp;3 with Gemini to apply brand guidelines across a campaign, or animate its
+      keyframes and layers in Gemini Omni and score them with Lyria.
+    </p>
+    <p className="text-sm">
+      Example images from Google Cloud&rsquo;s{' '}
+      <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">Nano Banana 3 prompting guide</a>.
+    </p>
   </article>
 );
 

@@ -1,6 +1,4 @@
-import dotenv from 'dotenv';
-
-dotenv.config();
+process.loadEnvFile();
 
 const TEST_PROMPT = 'A small red cube on a white background';
 

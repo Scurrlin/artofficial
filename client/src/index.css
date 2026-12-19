@@ -1,14 +1,39 @@
-@font-face {
+@import 'tailwindcss';
+
+@plugin '@tailwindcss/typography';
+
+@theme {
+  --breakpoint-xs: 30rem;
+  --font-inter: 'Inter', sans-serif;
+}
+
+@custom-variant short (@media (max-height: 780px));
+
+/* Keep Tailwind v3 defaults: gray-200 borders and pointer cursors on buttons. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer base {
+  @font-face {
     font-family: 'Inter';
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
     src: url('/fonts/InterVariable.woff2') format('woff2');
+  }
 }
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
 * {
     font-family: 'Inter', sans-serif;

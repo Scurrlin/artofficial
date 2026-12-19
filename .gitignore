@@ -33,11 +33,12 @@ client/reports
 
 # One-time scripts and upload artifacts
 download_flux_images.sh
+download_gpt_image_images.sh
+download_nano_images.sh
 server/upload_guide_images.mjs
 server/guide_image_urls.json
 
 # Guide images hosted on Cloudinary
-client/src/content/images/output_images/
-client/src/content/images/input_images/
 client/src/content/images/flux_images/
-client/src/content/images/nano_images/
+client/src/content/images/gpt_image_images/
+client/src/content/images/nano_banana_images/

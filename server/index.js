@@ -1,13 +1,10 @@
 import express from 'express';
-import dotenv from 'dotenv';
 import cors from 'cors';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 
 import connectDB from './mongodb/connect.js';
 import postRoutes from './routes/postRoutes.js';
 import imageRoutes from './routes/imageRoutes.js';
-
-dotenv.config();
 
 // Validate required environment variables
 const requiredEnvVars = [

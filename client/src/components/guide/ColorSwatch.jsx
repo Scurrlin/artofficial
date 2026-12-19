@@ -7,7 +7,7 @@ const ColorSwatch = ({ color, label }) => (
       className="w-3 h-3 rounded-full border border-white/20 inline-block shrink-0"
       style={{ backgroundColor: color }}
     />
-    <code className="text-white/80 text-xs bg-white/10 px-1.5 py-0.5 rounded">
+    <code className="text-white/80 text-xs bg-white/10 px-1.5 py-0.5 rounded-sm">
       {label || color}
     </code>
   </span>

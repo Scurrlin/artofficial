@@ -16,7 +16,7 @@ import {
 const IMG = 'https://res.cloudinary.com/dc8nheiuw/image/upload/guides/flux';
 
 const FluxGuide = () => (
-  <article className="prose prose-lg prose-invert max-w-none prose-headings:text-white prose-p:text-white/80 prose-strong:text-white prose-code:bg-white/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-white/90 prose-code:before:content-none prose-code:after:content-none prose-pre:bg-white/10 prose-pre:text-white/90 prose-a:text-[#6dadeb] prose-blockquote:border-[#6dadeb] prose-blockquote:text-white/70 prose-hr:border-white/20 prose-li:text-white/80 prose-th:text-white/90 prose-td:text-white/70 prose-thead:border-white/20 prose-tr:border-white/10">
+  <article className="prose prose-lg prose-invert max-w-none prose-headings:text-white prose-p:text-white/80 prose-strong:text-white prose-code:bg-white/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-sm prose-code:text-white/90 prose-code:before:content-none prose-code:after:content-none prose-pre:bg-white/10 prose-pre:text-white/90 prose-a:text-[#6dadeb] prose-blockquote:border-[#6dadeb] prose-blockquote:text-white/70 prose-hr:border-white/20 prose-li:text-white/80 prose-th:text-white/90 prose-td:text-white/70 prose-thead:border-white/20 prose-tr:border-white/10">
     <h1 className="gradient-knockout">FLUX.2 Prompting Guide</h1>
     <p><em>Master FLUX.2 [pro] &amp; [max] prompting for photorealism, typography, precise colors, and advanced techniques</em></p>
 
@@ -534,7 +534,7 @@ const FluxGuide = () => (
   ],
   "color_palette": ["#FFFFFF", "#86E04A", "#615E5E", "#000000"]
 }`}</GuideCodeBlock>
-        <p className="mt-2">Each subject has a <code className="text-white/80 bg-white/10 px-1 py-0.5 rounded text-xs">type</code>, <code className="text-white/80 bg-white/10 px-1 py-0.5 rounded text-xs">description</code> with explicit color specification, <code className="text-white/80 bg-white/10 px-1 py-0.5 rounded text-xs">position</code>, and <code className="text-white/80 bg-white/10 px-1 py-0.5 rounded text-xs">color_match: &quot;exact&quot;</code> for precise control.</p>
+        <p className="mt-2">Each subject has a <code className="text-white/80 bg-white/10 px-1 py-0.5 rounded-sm text-xs">type</code>, <code className="text-white/80 bg-white/10 px-1 py-0.5 rounded-sm text-xs">description</code> with explicit color specification, <code className="text-white/80 bg-white/10 px-1 py-0.5 rounded-sm text-xs">position</code>, and <code className="text-white/80 bg-white/10 px-1 py-0.5 rounded-sm text-xs">color_match: &quot;exact&quot;</code> for precise control.</p>
       </GuideAccordion>
     </GuideAccordionGroup>
 

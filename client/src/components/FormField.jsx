@@ -182,7 +182,7 @@ const FormField = ({
             value={value}
             onChange={handleChange}
             required
-            className={`bg-white/70 backdrop-blur-md border border-white/30 text-[#10131f] placeholder:text-gray-600 text-base rounded-lg focus:ring-[#10131f] focus:border-[#10131f] outline-none block w-full p-3 pr-[3.25rem] resize-none overflow-y-auto prompt-textarea ${fullScreenPrompt ? 'flex-1' : ''}`}
+            className={`bg-white/70 backdrop-blur-md border border-white/30 text-[#10131f] placeholder:text-gray-600 text-base rounded-lg focus:ring-[#10131f] focus:border-[#10131f] outline-hidden block w-full p-3 pr-13 resize-none overflow-y-auto prompt-textarea ${fullScreenPrompt ? 'flex-1' : ''}`}
             style={fullScreenPrompt ? undefined : { height: '125px', maxHeight: '125px' }}
           />
         )}
@@ -243,7 +243,7 @@ const FormField = ({
         value={value}
         onChange={handleChange}
         required
-        className="bg-white/70 backdrop-blur-md border border-white/30 text-[#10131f] placeholder:text-gray-600 text-base rounded-lg focus:ring-[#10131f] focus:border-[#10131f] outline-none block w-full p-3"
+        className="bg-white/70 backdrop-blur-md border border-white/30 text-[#10131f] placeholder:text-gray-600 text-base rounded-lg focus:ring-[#10131f] focus:border-[#10131f] outline-hidden block w-full p-3"
       />
     )}
   </div>

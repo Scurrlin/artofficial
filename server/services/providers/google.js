@@ -1,7 +1,3 @@
-import dotenv from 'dotenv';
-
-dotenv.config();
-
 const API_KEY = process.env.GOOGLE_API_KEY;
 const ENDPOINT =
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-nano-banana-3:generateContent';

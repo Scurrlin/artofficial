@@ -1,7 +1,6 @@
-import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 
-dotenv.config();
+process.loadEnvFile();
 
 const PostSchema = new mongoose.Schema({
   name: { type: String, required: true },

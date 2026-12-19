@@ -28,8 +28,8 @@ const Card = ({ _id, name, prompt, photo, priority, modelId }) => {
   };
 
   return (
-    <div className={`rounded-xl flex flex-col shadow-lg hover:shadow-xl card overflow-hidden${showFallback ? '' : ' bg-[#10131f]'}`}>
-      <div className={`group relative aspect-square overflow-hidden${showFallback ? '' : ' bg-[#10131f]'}`}>
+    <div className={`rounded-xl flex flex-col shadow-lg hover:shadow-xl card overflow-hidden ${showFallback ? '' : 'bg-[#10131f]'}`}>
+      <div className={`group relative aspect-square overflow-hidden ${showFallback ? '' : 'bg-[#10131f]'}`}>
         {showFallback ? (
           <>
             <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-white/70 backdrop-blur-md border border-white/30">
@@ -56,11 +56,11 @@ const Card = ({ _id, name, prompt, photo, priority, modelId }) => {
             </div>
             <div className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 flex transition-opacity absolute top-0 left-0 right-0 bg-[#10131f] m-2 p-3 rounded-md justify-between items-center gap-2">
               <p className="text-white text-[13px] truncate">{name}</p>
-              <div className="flex items-center gap-2 flex-shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   disabled
-                  className="outline-none bg-transparent border-none cursor-not-allowed opacity-50"
+                  className="outline-hidden bg-transparent border-none cursor-not-allowed opacity-50"
                   title="Copy prompt unavailable"
                 >
                   <img src="/copy.svg" alt="Copy prompt" className="w-6 h-6" />
@@ -68,7 +68,7 @@ const Card = ({ _id, name, prompt, photo, priority, modelId }) => {
                 <button
                   type="button"
                   disabled
-                  className="outline-none bg-transparent border-none cursor-not-allowed opacity-50"
+                  className="outline-hidden bg-transparent border-none cursor-not-allowed opacity-50"
                   title="Download unavailable"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" viewBox="0 0 32 32" fill="#ffffff" aria-hidden="true">
@@ -110,11 +110,11 @@ const Card = ({ _id, name, prompt, photo, priority, modelId }) => {
             )}
             <div className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 flex transition-opacity absolute top-0 left-0 right-0 bg-[#10131f] m-2 p-3 rounded-md justify-between items-center gap-2">
               <p className="text-white text-[13px] truncate">{name}</p>
-              <div className="flex items-center gap-2 flex-shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={copyPrompt}
-                  className="outline-none bg-transparent border-none cursor-pointer"
+                  className="outline-hidden bg-transparent border-none cursor-pointer"
                   title="Copy prompt"
                 >
                   <img src="/copy.svg" alt="Copy prompt" className="w-6 h-6" />
@@ -122,7 +122,7 @@ const Card = ({ _id, name, prompt, photo, priority, modelId }) => {
                 <button
                   type="button"
                   onClick={() => downloadImage(_id, photo)}
-                  className="outline-none bg-transparent border-none cursor-pointer"
+                  className="outline-hidden bg-transparent border-none cursor-pointer"
                   title="Download image"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" viewBox="0 0 32 32" fill="#ffffff" aria-hidden="true">
@@ -136,7 +136,7 @@ const Card = ({ _id, name, prompt, photo, priority, modelId }) => {
       </div>
 
       <div className="bg-[#10131f] p-3">
-        <p className={`text-white text-[13px] line-clamp-3${isJson ? ' font-mono text-[12px]' : ''}`}>{prompt}</p>
+        <p className={`text-white text-[13px] line-clamp-3 ${isJson ? 'font-mono text-[12px]' : ''}`}>{prompt}</p>
       </div>
     </div>
   );
