@@ -39,6 +39,12 @@
     font-family: 'Inter', sans-serif;
 }
 
+/* iOS 26 Safari won't draw fixed layers under its floating toolbar, so the page itself shows there.
+   It repeats the colours where the gradient meets the toolbar, about 100px up from the bottom. */
+html {
+    background: linear-gradient(to right, #d391be, #f09898 32%, #e8a878 92%);
+}
+
 body {
     min-height: 100dvh;
 }
@@ -47,9 +53,6 @@ body::before {
     content: '';
     position: fixed;
     inset: 0;
-    bottom: auto;
-    height: 100vh;
-    height: 100lvh; /* tallest viewport, so it runs under Safari's toolbar */
     z-index: -1;
     background: linear-gradient(to bottom right, #6dadeb, #b98ae0, #f09898, #e8a878 90%);
 }

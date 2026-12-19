@@ -11,7 +11,7 @@ const ModelSelector = ({ selectedModel, onChange, disabled }) => {
       {activeModel && (
         <div className="rounded-xl bg-[#10131f] p-5 text-white flex-1 min-w-0">
           <div className="flex items-center gap-3 mb-3">
-            <img src={activeModel.iconLogo} alt="" className="w-8 h-8" />
+            <img src={activeModel.iconLogo} alt="" className="w-8 h-8" style={activeModel.iconScale ? { transform: `scale(${activeModel.iconScale})` } : undefined} />
             <h3 className="text-lg font-bold">{activeModel.label}</h3>
           </div>
           <p className="text-sm text-white/80">

@@ -5,7 +5,8 @@ export const IMAGE_MODELS = [
     generatable: false,
     iconLogo: '/brand-logos/openAI.svg',
     statIconClass: 'w-8 h-8',
-    iconScale: 1.125, // the OpenAI knot is thin line work, so it reads smaller than the solid G at the same size
+    iconScale: 1.25, // the OpenAI knot is thin line work that already fills its box, so it's scaled up to match the solid G
+    placeholderScale: 1.125, // the large empty-image placeholders get less, so the knot keeps the G's margin
   },
   {
     id: 'gpt-image-1.5',
@@ -13,7 +14,8 @@ export const IMAGE_MODELS = [
     generatable: false,
     iconLogo: '/brand-logos/openAI.svg',
     statIconClass: 'w-8 h-8',
-    iconScale: 1.125,
+    iconScale: 1.25,
+    placeholderScale: 1.125,
   },
   {
     id: 'nano-banana-2',
@@ -38,7 +40,8 @@ export const IMAGE_MODELS = [
     textLogo: '/brand-logos/OpenAI-text.svg',
     iconLogo: '/brand-logos/openAI.svg',
     statIconClass: 'w-8 h-8',
-    iconScale: 1.125,
+    iconScale: 1.25,
+    placeholderScale: 1.125,
   },
   {
     id: 'nano-banana-3',

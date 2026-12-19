@@ -168,6 +168,7 @@ const Home = ({ stats, selectedModel, onRefreshStats }) => {
               userCount={stats.userCount}
               iconLogo={currentModel.iconLogo}
               iconClassName={currentModel.statIconClass}
+              iconScale={currentModel.iconScale}
               onRefresh={handleRefresh}
               refreshing={refreshing}
             />
