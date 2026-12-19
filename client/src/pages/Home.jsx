@@ -1,5 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Card, FormField, StatCard } from '../components';
+import { Card, FormField, ModelFilter, StatCard } from '../components';
 import { IMAGE_MODELS } from '../constants';
 
 const Loader = React.lazy(() => import('../components/Loader'));
@@ -55,6 +55,7 @@ const Home = ({ stats, selectedModel, onRefreshStats }) => {
   const [searchText, setSearchText] = useState('');
   const [searchedResults, setSearchedResults] = useState(null);
   const [searchTimeout, setSearchTimeout] = useState(null);
+  const [modelFilter, setModelFilter] = useState(null);
   const searchTextRef = useRef(searchText);
   searchTextRef.current = searchText;
 
@@ -146,7 +147,8 @@ const Home = ({ stats, selectedModel, onRefreshStats }) => {
     );
   };
 
-  const renderData = searchText ? searchedResults : allPosts;
+  const matches = searchText ? searchedResults : allPosts;
+  const renderData = modelFilter ? matches?.filter((post) => post.modelId === modelFilter) : matches;
   const renderTitle = searchText ? "No Search Results Found" : "No posts found";
 
   return (
@@ -184,6 +186,12 @@ const Home = ({ stats, selectedModel, onRefreshStats }) => {
           handleChange={handleSearchChange}
         />
       </div>
+
+      {allPosts && (
+        <div className="mt-4">
+          <ModelFilter posts={allPosts} value={modelFilter} onChange={setModelFilter} />
+        </div>
+      )}
 
       <div className="mt-10">
         {loading ? (

@@ -21,6 +21,7 @@ vi.mock('../../components', () => ({
       />
     </div>
   ),
+  ModelFilter: () => null,
   StatCard: ({ onRefresh, refreshing }) => (
     <button
       type="button"
