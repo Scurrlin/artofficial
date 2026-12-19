@@ -7,6 +7,7 @@ export const IMAGE_MODELS = [
     statIconClass: 'w-8 h-8',
     iconScale: 1.25, // the OpenAI knot is thin line work that already fills its box, so it's scaled up to match the solid G
     placeholderScale: 1.125, // the large empty-image placeholders get less, so the knot keeps the G's margin
+    chipScale: 1.4, // at filter-chip size its lines blur thinner still, so the chips get more
   },
   {
     id: 'gpt-image-1.5',
@@ -16,6 +17,7 @@ export const IMAGE_MODELS = [
     statIconClass: 'w-8 h-8',
     iconScale: 1.25,
     placeholderScale: 1.125,
+    chipScale: 1.4,
   },
   {
     id: 'nano-banana-2',
@@ -42,6 +44,7 @@ export const IMAGE_MODELS = [
     statIconClass: 'w-8 h-8',
     iconScale: 1.25,
     placeholderScale: 1.125,
+    chipScale: 1.4,
   },
   {
     id: 'nano-banana-3',

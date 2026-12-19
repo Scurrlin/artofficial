@@ -5,6 +5,12 @@
     <link rel="icon" type="image/png" href="/SClogo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#10131f" />
+    <!-- iOS 26 Safari won't draw the fixed gradient (index.css) under its floating toolbar, so the page itself
+         shows there. Inline so it's in place on first paint: the colours where the gradient meets the toolbar,
+         over a solid middle tone Safari can sample for its tint. -->
+    <style>
+      html { background: #ee9d8e linear-gradient(to right, #d391be, #f09898 32%, #e8a878 92%); }
+    </style>
     <meta name="description" content="Check out my AI image generator!" />
     <meta name="robots" content="index, follow" />
     <link rel="preconnect" href="https://res.cloudinary.com" />

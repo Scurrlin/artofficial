@@ -64,7 +64,7 @@ const ModelFilter = ({ posts, value, onChange }) => {
             count={counts[m.id] || 0}
             iconLogo={m.iconLogo}
             iconPx={iconSize(m.statIconClass)}
-            iconScale={m.iconScale}
+            iconScale={m.chipScale ?? m.iconScale}
           />
         ))}
       </div>
