@@ -3,6 +3,9 @@ import { IMAGE_MODELS } from '../constants';
 
 const GENERATABLE_MODELS = IMAGE_MODELS.filter((m) => m.generatable !== false);
 
+// Phone and desktop logo scales, read by scale-(--s) lg:scale-(--s-lg).
+const scaleVars = (m) => ({ '--s': m.iconScale ?? 1, '--s-lg': m.iconScaleDesktop ?? m.iconScale ?? 1 });
+
 const ModelSelector = ({ selectedModel, onChange, disabled }) => {
   const activeModel = GENERATABLE_MODELS.find((m) => m.id === selectedModel) || GENERATABLE_MODELS[0];
 
@@ -11,7 +14,7 @@ const ModelSelector = ({ selectedModel, onChange, disabled }) => {
       {activeModel && (
         <div className="rounded-xl bg-[#10131f] p-5 text-white flex-1 min-w-0">
           <div className="flex items-center gap-3 mb-3">
-            <img src={activeModel.iconLogo} alt="" className="w-8 h-8" style={activeModel.iconScale ? { transform: `scale(${activeModel.iconScale})` } : undefined} />
+            <img src={activeModel.iconLogo} alt="" className="w-8 h-8 scale-(--s) lg:scale-(--s-lg)" style={scaleVars(activeModel)} />
             <h3 className="text-lg font-bold">{activeModel.label}</h3>
           </div>
           <p className="text-sm text-white/80">
@@ -50,11 +53,8 @@ const ModelSelector = ({ selectedModel, onChange, disabled }) => {
               <img
                 src={model.iconLogo}
                 alt={model.label}
-                className="w-7 h-7"
-                style={{
-                  filter: isSelected ? undefined : 'brightness(0)',
-                  transform: model.iconScale ? `scale(${model.iconScale})` : undefined,
-                }}
+                className="w-7 h-7 scale-(--s) lg:scale-(--s-lg)"
+                style={{ ...scaleVars(model), filter: isSelected ? undefined : 'brightness(0)' }}
               />
             </button>
           );

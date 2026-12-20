@@ -60,8 +60,8 @@ const GptImageGuide = () => (
   <article className={PROSE}>
     <h1 className="gradient-knockout">GPT Image 2.6 Prompting Guide</h1>
 
-    {/* ──────────────── 1. Introduction ──────────────── */}
-    <h2>1. Introduction</h2>
+    {/* ──────────────── 1. Overview ──────────────── */}
+    <h2>1. Overview</h2>
 
     <GuideCallout variant="note">
       <strong>Art/official currently generates all images in a 1:1 square format at high quality. Any aspect-ratio requests in your prompt will not be considered.</strong>
@@ -85,33 +85,38 @@ const GptImageGuide = () => (
       </thead>
       <tbody>
         <tr>
+          <td><code>model</code></td>
+          <td><code>gpt-image-2.6-flare</code> or <code>gpt-image-2.6-sunburst</code>. Art/official uses Sunburst.</td>
+        </tr>
+        <tr>
           <td><code>quality</code></td>
-          <td>How much fine detail the model renders, such as texture and small lettering: <code>low</code> through <code>max</code>.</td>
+          <td>How much fine detail the model can render, such as texture or small lettering: <code>auto</code>, <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, or <code>max</code>.</td>
         </tr>
         <tr>
           <td><code>complexity</code></td>
-          <td>How much the model plans the composition before it renders: <code>low</code>, <code>medium</code>, or <code>high</code> (the default).</td>
+          <td>How much the model plans before it renders: <code>low</code>, <code>medium</code>, or <code>high</code>. Both models use <code>high</code> when the field is left out.</td>
         </tr>
         <tr>
           <td><code>size</code></td>
-          <td>Output dimensions, such as 1024&times;1024 square, 1536&times;1024 landscape, or 1024&times;1536 portrait.</td>
+          <td>Output dimensions in pixels: <code>auto</code> or a supported size such as 1024&times;1024 (square), 1536&times;1024 (landscape), or 1024&times;1536 (portrait).</td>
         </tr>
         <tr>
           <td><code>background</code></td>
-          <td>Opaque or transparent output.</td>
+          <td><code>auto</code>, <code>opaque</code>, or <code>transparent</code>. For a transparent PNG or WebP, check the decoded alpha channel. SVG output supports transparency too.</td>
         </tr>
         <tr>
           <td><code>output_format</code></td>
-          <td>PNG, JPEG, or WebP, plus SVG and animated GIF for generations.</td>
+          <td><code>png</code>, <code>jpeg</code>, or <code>webp</code>, plus <code>svg</code> and <code>gif</code> for generations. Only JPEG and WebP support <code>output_compression</code>.</td>
         </tr>
         <tr>
           <td><code>markup</code></td>
-          <td>On edits, a transparent overlay you draw on to point at the area to change.</td>
+          <td>On edits, a transparent PNG overlay with the same pixel dimensions as the first input image. See 5.1 Guide an Edit with Markup.</td>
         </tr>
       </tbody>
     </table>
 
-    <p>To compare settings fairly, change one at a time. If a layout is right but small text is hard to read, raise <code>quality</code>. If the layout itself is wrong, try a different <code>complexity</code>.</p>
+    <p>For a complex layout, start with the default and check how the model placed labels and connected objects. To compare complexity levels, keep quality fixed. If the layout is right but small text is hard to read, compare quality settings at the same complexity (see 4.1 Compare Complexity).</p>
+    <p>Custom sizes use multiples of 16 for both dimensions and an aspect ratio between 1:3 and 3:1. The landscape slide in 4.12 uses 1536&times;864.</p>
 
     {/* ──────────────── 3. Prompting Fundamentals ──────────────── */}
     <h2>3. Prompting Fundamentals</h2>
@@ -119,19 +124,22 @@ const GptImageGuide = () => (
       <li><strong>Start with the result:</strong> Name the subject and what the image is for (a product photo, an ad, a diagram), then the composition. For longer requests, use labeled sections in the order scene &rarr; subject &rarr; details &rarr; constraints.</li>
       <li><strong>Pick a format you can maintain:</strong> Plain sentences, labeled sections, bullet lists, and JSON-like structures all work. No special syntax is required, so choose whatever is easiest to read and edit later.</li>
       <li><strong>Describe what is visible:</strong> Materials, colors, lighting, framing, and medium. Ask for &ldquo;photorealistic&rdquo; when you want a photograph. Camera and lens terms steer the look, but they don&rsquo;t simulate a real camera. For moody scenes (night, rain, neon), describe scale, atmosphere, and color instead of relying on mood words.</li>
-      <li><strong>Direct people and actions:</strong> Say how much of the body is in frame, where the person is looking, and how their hands interact with objects, for example &ldquo;full body visible, feet included.&rdquo;</li>
-      <li><strong>Quote exact text:</strong> Put required wording in quotes, say where it goes and how it should look, and spell unusual names letter by letter. Ask for no extra text, then proofread the result.</li>
-      <li><strong>Separate changes from constraints:</strong> When editing, say &ldquo;change only X&rdquo; and list what must be preserved: identity, geometry, layout, lighting, labels. Name anything you don&rsquo;t want, such as watermarks or logos.</li>
+      <li><strong>Direct people and actions:</strong> Say how much of the body is in frame, the relative scale, where the person is looking, and how they interact with objects, for example &ldquo;full body visible, feet included,&rdquo; &ldquo;looking down at the open book,&rdquo; or &ldquo;hands naturally gripping the handlebars.&rdquo;</li>
+      <li><strong>Quote exact text:</strong> Put required wording in quotes, say where it goes and how it should look, and spell unusual words or brand names letter by letter. Ask for no extra text, then proofread the result. For small text, dense information, or several fonts, compare medium and high quality.</li>
+      <li><strong>Separate changes from constraints:</strong> When editing, say &ldquo;change only X&rdquo; and list what must be preserved: identity, geometry, layout, lighting, labels. Name anything you don&rsquo;t want, such as extra text, logos, or watermarks. For precise local edits, also name the saturation, contrast, arrows, camera angle, and surrounding objects that must not change.</li>
       <li><strong>Give each reference a role:</strong> Number your input images and say what each one supplies (subject, style, clothing, background) and how they combine.</li>
-      <li><strong>Iterate deliberately:</strong> Feed the last output back in, ask for one change, and repeat the details to keep. Restate key constraints whenever the image starts to drift.</li>
+      <li><strong>Iterate deliberately:</strong> Feed the last output back in, ask for one change, and repeat the details to keep. Phrases like &ldquo;same style as before&rdquo; carry context, but restate key constraints whenever the image starts to drift, and compare results before adding more instructions.</li>
     </ul>
+    <p>Most examples below leave <code>complexity</code> at the model default. Adapt the prompts to your own images and requirements.</p>
 
     {/* ──────────────── 4. Generate Use Cases ──────────────── */}
-    <h2>4. Use Cases &mdash; Generate (text &rarr; image)</h2>
+    <h2>4. Generate Images</h2>
 
     {/* 4.1 Complexity */}
     <h3>4.1 Compare Complexity</h3>
-    <p>When a prompt leaves design choices open, higher complexity gives the model more room to plan. In this test, one short prompt asked for a layered paper-cut illustration of a football team celebrating a championship in a packed stadium. It named only the scene and the material, leaving the trophy, uniforms, and lettering up to the model. The same prompt was run at each complexity level.</p>
+    <p>When a prompt leaves design choices open, higher complexity gives the model more room to plan. This prompt names only the scene and the material, leaving the trophy, uniforms, and lettering up to the model. The same prompt was run once at each complexity level, with quality held at medium.</p>
+
+    <GuideCodeBlock language="text">{`A premium handcrafted layered paper-cut illustration of a football team celebrating a championship victory inside a packed stadium.`}</GuideCodeBlock>
 
     <GuideColumns cols={3}>
       <GuideFrame caption="Low complexity">
@@ -145,11 +153,15 @@ const GptImageGuide = () => (
       </GuideFrame>
     </GuideColumns>
 
-    <p>At low and medium complexity, a big banner sits in front of the team. At high complexity, the sign moves up into the stands and the foreground goes to the players. When your prompt already pins down the layout, text, and style, complexity makes little visible difference. For small targeted edits, start low.</p>
+    <p>Compare the trophy and where &ldquo;CHAMPIONS&rdquo; appears. Low puts a crown on the trophy. Medium decorates the cup with a laurel wreath and adds crests to the shirts. Both put a large banner in front of the team. At high, the sign moves into the stands, leaving the foreground to the players and the folds of their blue paper jerseys.</p>
+    <ul>
+      <li><strong>Fully specified designs:</strong> When the prompt already sets the layout, text, and style, higher complexity may make little visible difference.</li>
+      <li><strong>Targeted edits:</strong> Start with low when you want to change one detail, and check that the surrounding details stay intact.</li>
+    </ul>
 
     {/* 4.2 SVG */}
     <h3>4.2 Generate SVG Output</h3>
-    <p>Request <code>output_format=&quot;svg&quot;</code> to get a vector logo you can scale or recolor by editing its paths. SVG output also supports a transparent background, so the mark picks up the color of whatever sits behind it. This example reuses the Field &amp; Flour bakery prompt from 4.7 Logo Generation below.</p>
+    <p>Request <code>output_format=&quot;svg&quot;</code> to get a vector logo you can scale or recolor by editing its paths. SVG output also supports a transparent background, so the mark picks up the color of whatever sits behind it. This example reuses the Field &amp; Flour bakery prompt from 4.7 Design a Reusable Logo below.</p>
 
     <GuideFrame caption="SVG output: loaf, wheat sprigs, and wordmark as editable vector paths" maxWidth={420} bg="white">
       <GuideImage className="w-full" src={fieldAndFlourSvg} alt="Field & Flour bakery logo as an SVG with a loaf between wheat sprigs" aspectRatio="1 / 1" objectFit="contain" />
@@ -157,7 +169,9 @@ const GptImageGuide = () => (
 
     {/* 4.3 Looping GIF */}
     <h3>4.3 Generate a Looping GIF</h3>
-    <p>With <code>output_format=&quot;gif&quot;</code>, the model returns a short animation. For a seamless loop, give the subject a starting pose to return to, describe one simple motion, and say whether the camera moves. Here, a monkey in a green hooded coat stands in a snowy forest at dusk, raises a glowing paper lantern, blinks, and lowers it again, with the camera held still.</p>
+    <p>With <code>output_format=&quot;gif&quot;</code>, the model returns a short animation. For a seamless loop, give the subject a starting pose to return to, describe one simple motion, and say whether the camera moves. </p>
+
+    <GuideCodeBlock language="text">{`A little monkey in an olive-green hooded coat stands in a snowy pine forest at dusk. A wooden cabin glows in the background. The monkey holds a glowing amber paper lantern at chest height, slowly lifts it, looks up and blinks, then lowers it back to its starting pose. Keep the lantern in its hands and the camera still. Make the motion loop smoothly.`}</GuideCodeBlock>
 
     <GuideFrame caption="Nine frames at 200 ms each make a 1.8-second loop" maxWidth={360}>
       <img
@@ -213,7 +227,7 @@ No extra text, no watermarks, no unrelated logos.`}</GuideCodeBlock>
     </GuideFrame>
 
     {/* 4.7 Logo */}
-    <h3>4.7 Logo Generation</h3>
+    <h3>4.7 Design a Reusable Logo</h3>
     <p>Describe the brand&rsquo;s personality and the shapes that define the mark, and ask for a silhouette that still reads on a small label or a large sign. Requesting a transparent background gives you a raster logo you can drop onto any surface.</p>
 
     <GuideCodeBlock language="text">{`Create an original, non-infringing logo for a company called Field & Flour, a local bakery.
@@ -237,10 +251,10 @@ Photorealistic, period-accurate clothing, staging, and environment.`}</GuideCode
     </GuideFrame>
 
     {/* 4.9 Comic */}
-    <h3>4.9 Story-to-Comic Strip</h3>
+    <h3>4.9 Turn a Story into a Comic Strip</h3>
     <p>Break the story into one clear visual beat per panel. Concrete, action-focused descriptions translate into readable, well-paced panels.</p>
 
-    <GuideCodeBlock language="text">{`Create a short vertical comic-style reel with 4 equal-sized panels.
+    <GuideCodeBlock language="text">{`Create a short vertical comic-style reel with 4 panels.
 Panel 1: The owner leaves through the front door. The pet is framed in the window behind them, small against the glass, eyes wide, paws pressed high, the house suddenly quiet.
 Panel 2: The door clicks shut. Silence breaks. The pet slowly turns toward the empty house, posture shifting, eyes sharp with possibility.
 Panel 3: The house transformed. The pet sprawls across the couch like it owns the place, crumbs nearby, sunlight cutting across the room like a spotlight.
@@ -251,7 +265,7 @@ Panel 4: The door opens. The pet is seated perfectly by the entrance, alert and 
     </GuideFrame>
 
     {/* 4.10 UI */}
-    <h3>4.10 UI Mockups</h3>
+    <h3>4.10 Create an Interface Preview</h3>
     <p>Describe the product as if it already ships. Focus on layout, hierarchy, spacing, and real interface elements, and skip concept-art language so the result looks usable rather than sketched.</p>
 
     <GuideCodeBlock language="text">{`Create a realistic mobile app UI mockup for a local farmers market.
@@ -265,7 +279,7 @@ Place the UI mockup in an iPhone frame.`}</GuideCodeBlock>
     </GuideFrame>
 
     {/* 4.11 Scientific */}
-    <h3>4.11 Scientific and Educational Visuals</h3>
+    <h3>4.11 Create Scientific and Educational Visuals</h3>
     <p>Write these like an instructional design brief: the audience, the lesson, the format, the labels it must include, and what to leave out. A flat, consistent icon style with clear arrows and generous white space makes the concept easy to scan. Dense labels benefit from higher quality.</p>
 
     <GuideCodeBlock language="text">{`Create a simple biology diagram titled "Cellular Respiration at a Glance" for high school students.
@@ -281,7 +295,7 @@ Avoid tiny text, extra decoration, or anything that makes the diagram hard to un
     </GuideFrame>
 
     {/* 4.12 Slides */}
-    <h3>4.12 Slides, Diagrams, and Charts</h3>
+    <h3>4.12 Build Slides, Diagrams, and Charts</h3>
     <p>Treat the prompt as a spec for a deliverable, not a request for an illustration. Name the artifact, set the hierarchy, supply the real numbers and labels, and rule out decorative clutter and stock-photo styling.</p>
 
     <GuideCallout variant="warning">
@@ -310,11 +324,14 @@ Avoid clip art, stock photography, gradients, shadows, decorative elements, or a
     </GuideFrame>
 
     {/* ──────────────── 5. Edit Use Cases ──────────────── */}
-    <h2>5. Use Cases &mdash; Edit (text + image &rarr; image)</h2>
+    <h2>5. Edit Images</h2>
+    <p>If part of an image must stay pixel-identical, composite the approved edit back into the original.</p>
 
     {/* 5.1 Markup */}
     <h3>5.1 Guide an Edit with Markup</h3>
-    <p>Instead of describing where something is, draw on it. Circle the object on a transparent overlay the same size as your photo, send it as <code>markup</code>, and describe the change. Here the circled vase was recolored cobalt blue. The dried stems stayed, and the red circle disappeared from the result.</p>
+    <p>Draw a circle around the object you want to change, then describe the change in the prompt. Send the original photo as <code>image</code> and the circle on a transparent overlay of the same size as <code>markup</code>. The overlay applies only to the first input image, and any other images act as references. Leave out <code>mask</code> when you send markup.</p>
+
+    <GuideCodeBlock language="text">{`Recolor the striped vase inside the red circle to solid cobalt blue ceramic. Keep its shape, the dried stems, and the rest of the kitchen unchanged. Remove the red circle from the finished photo.`}</GuideCodeBlock>
 
     <GuideColumns cols={2}>
       <GuideFrame caption="Input with markup circle">
@@ -325,9 +342,11 @@ Avoid clip art, stock photography, gradients, shadows, decorative elements, or a
       </GuideFrame>
     </GuideColumns>
 
+    <p>The vase turned cobalt blue, the dried stems stayed, and the red circle is gone. Compare the rest of the image with the original to check for other changes.</p>
+
     {/* 5.2 Translation */}
     <h3>5.2 Translate While Preserving Layout</h3>
-    <p>Localize a finished design by replacing only its text. Then check the translation and look for any words left in the original language.</p>
+    <p>The coffee-machine infographic from 4.5 is the input. Ask to replace its text while keeping the design unchanged, then check the translation and any words left in the original language.</p>
 
     <GuideCodeBlock language="text">{`Translate the text in the infographic to Spanish. Do not change any other aspect of the image.`}</GuideCodeBlock>
 
@@ -341,7 +360,7 @@ Avoid clip art, stock photography, gradients, shadows, decorative elements, or a
     </GuideColumns>
 
     {/* 5.3 Style Transfer */}
-    <h3>5.3 Style Transfer</h3>
+    <h3>5.3 Transfer a Visual Style</h3>
     <p>Tell the model exactly what to borrow from the reference (its palette, texture, or medium) and describe the new subject separately.</p>
 
     <GuideCodeBlock language="text">{`Use the same style from the input image and generate a man riding a motorcycle on a white background.`}</GuideCodeBlock>
@@ -356,7 +375,7 @@ Avoid clip art, stock photography, gradients, shadows, decorative elements, or a
     </GuideColumns>
 
     {/* 5.4 Clothing */}
-    <h3>5.4 Virtual Clothing Try-On</h3>
+    <h3>5.4 Preserve Identity and Change Clothing</h3>
     <p>Lock everything about the person and allow only the clothing to change. The same pattern works whenever a product or object must stay recognizable through an edit.</p>
 
     <GuideCodeBlock language="text">{`Edit the image to dress the woman using the provided clothing images. Do not change her face, facial features, skin tone, body shape, pose, or identity in any way. Preserve her exact likeness, expression, hairstyle, and proportions. Replace only the clothing, fitting the garments naturally to her existing pose and body geometry with realistic fabric behavior. Match lighting, shadows, and color temperature to the original photo so the outfit integrates photorealistically, without looking pasted on. Do not change the background, camera angle, framing, or image quality, and do not add accessories, text, logos, or watermarks.`}</GuideCodeBlock>
@@ -382,7 +401,7 @@ Avoid clip art, stock photography, gradients, shadows, decorative elements, or a
     </GuideColumns>
 
     {/* 5.5 Combine references */}
-    <h3>5.5 Multi-Image Referencing and Compositing</h3>
+    <h3>5.5 Combine References</h3>
     <p>Number the inputs, name the element to move, say where it goes, and list what must stay put.</p>
 
     <GuideCodeBlock language="text">{`Place the dog from the second image into the setting of image 1, right next to the woman, use the same style of lighting, composition and background. Do not change anything else.`}</GuideCodeBlock>
@@ -400,8 +419,8 @@ Avoid clip art, stock photography, gradients, shadows, decorative elements, or a
     </GuideColumns>
 
     {/* 5.6 Transparent cutout */}
-    <h3>5.6 Transparent Product Cutout</h3>
-    <p>Ask for an isolated subject in the prompt and set <code>background=&quot;transparent&quot;</code> in the request. A drawn checkerboard is not real transparency, so check the alpha channel. Repeat the transparency requirement on any follow-up edits.</p>
+    <h3>5.6 Create a Transparent Product Cutout</h3>
+    <p>Ask for an isolated subject in the prompt and set <code>background=&quot;transparent&quot;</code> in the request. Use PNG or WebP, keep the returned alpha channel, and leave out <code>output_compression</code> for PNG. A drawn checkerboard is not transparency. Repeat the transparency requirement on any follow-up edits.</p>
 
     <GuideCodeBlock language="text">{`Extract the product from the input image and isolate it on a fully transparent background.
 Output: centered product, crisp silhouette, no halos/fringing.
@@ -419,7 +438,7 @@ Do not restyle the product; remove the background and preserve clean alpha trans
     </GuideColumns>
 
     {/* 5.7 Drawing → Image */}
-    <h3>5.7 Drawing &rarr; Image (Rendering)</h3>
+    <h3>5.7 Turn a Drawing into a Realistic Image</h3>
     <p>Treat the prompt as a spec: keep the sketch&rsquo;s layout and perspective, add realism through materials and lighting, and forbid new elements so the model doesn&rsquo;t reinterpret the drawing.</p>
 
     <GuideCodeBlock language="text">{`Turn this drawing into a photorealistic image.
@@ -437,7 +456,7 @@ Do not add new elements or text.`}</GuideCodeBlock>
     </GuideColumns>
 
     {/* 5.8 Object Removal */}
-    <h3>5.8 Object Removal</h3>
+    <h3>5.8 Remove an Object</h3>
     <p>Name the one object to remove and keep everything around it, including the person, pose, lighting, and composition, so the edit stays local.</p>
 
     <GuideCodeBlock language="text">{`Remove the flower from man's hand. Do not change anything else.`}</GuideCodeBlock>
@@ -452,7 +471,7 @@ Do not add new elements or text.`}</GuideCodeBlock>
     </GuideColumns>
 
     {/* 5.9 Insert Person */}
-    <h3>5.9 Insert the Person Into a Scene</h3>
+    <h3>5.9 Insert a Person into a Scene</h3>
     <p>Place someone in a new setting while keeping their identity. Ask for natural light and believable detail, describe their framing and gaze, and state which features must not change.</p>
 
     <GuideCodeBlock language="text">{`Generate a highly realistic action scene where this person is running away from a large, realistic brown bear attacking a campsite. The image should look like a real photograph someone could have taken, not an overly enhanced or cinematic movie-poster image.
@@ -474,7 +493,7 @@ The campsite is in Yosemite National Park, with believable natural details. The 
 
     {/* 6.1 Billboard */}
     <h3>6.1 Create the Starting Image</h3>
-    <p>Starting from the shampoo photo, this prompt builds a billboard scene and quotes the headline exactly.</p>
+    <p>The shampoo photo from 5.6 is the input for this billboard scene. Quote the headline exactly.</p>
 
     <GuideCodeBlock language="text">{`Create a realistic billboard mockup of the shampoo on a highway scene during sunset.
 Billboard text (EXACT, verbatim, no extra characters):
@@ -563,10 +582,10 @@ Constraints:
     <h2>7. More Workflows</h2>
 
     {/* 7.1 Interior */}
-    <h3>7.1 Interior Design &ldquo;Swap&rdquo;</h3>
+    <h3>7.1 Change Furniture in a Room</h3>
     <p>Swap a single piece of furniture while keeping the camera angle, lighting, shadows, and everything around it, so the edit reads as a real photo rather than a redesign.</p>
 
-    <GuideCodeBlock language="text">{`In this room photo, replace ONLY white with chairs made of wood.
+    <GuideCodeBlock language="text">{`In this room photo, replace ONLY the white chairs with chairs made of wood.
 Preserve camera angle, room lighting, floor shadows, and surrounding objects.
 Keep all other aspects of the image unchanged.
 Photorealistic contact shadows and fabric texture.`}</GuideCodeBlock>
@@ -581,13 +600,13 @@ Photorealistic contact shadows and fabric texture.`}</GuideCodeBlock>
     </GuideColumns>
 
     {/* 7.2 Holiday card */}
-    <h3>7.2 Holiday Card</h3>
+    <h3>7.2 Design a Holiday Card</h3>
     <p>Describe the scene, emotional tone, materials, lighting, and the exact card copy. For a photographed-card look, mention paper layers, fibers, folds, and soft studio light.</p>
 
     <GuideCodeBlock language="text">{`Create a Christmas holiday card illustration.
 
 Scene:
-A cozy Christmas scene with an old teddy bear sitting inside a keepsake box, slightly worn fur, soft stitching repairs, placed near a window with falling snow outside. The scene suggests the child has grown up, but the memories remain.
+a cozy Christmas scene with an old teddy bear sitting inside a keepsake box, slightly worn fur, soft stitching repairs, placed near a window with falling snow outside. The scene suggests the child has grown up, but the memories remain.
 
 Mood:
 Warm, nostalgic, gentle, emotional.
@@ -611,7 +630,7 @@ Include ONLY this card text (verbatim):
     </GuideFrame>
 
     {/* 7.3 Collectible */}
-    <h3>7.3 Collectible Merchandise</h3>
+    <h3>7.3 Design Collectible Merchandise</h3>
     <p>Use product photography cues (materials, packaging, print clarity) to explore merch concepts, and keep designs original and non-infringing.</p>
 
     <GuideCodeBlock language="text">{`Create a collectible action figure of a vintage-style toy propeller airplane with rounded wings, a front-mounted spinning propeller, slightly worn paint edges, classic childhood proportions, designed as a nostalgic holiday collectible, in blister packaging.
@@ -639,9 +658,19 @@ Include ONLY this packaging text (verbatim):
       <GuideImage className="w-full" src={collectibleAirplane} alt="Vintage toy airplane collectible in holiday blister packaging" aspectRatio="2 / 3" />
     </GuideFrame>
 
-    {/* ──────────────── Conclusion ──────────────── */}
-    <h2>Conclusion</h2>
-    <p>Across every example, the same habits do the work: name the result you want, describe what is visible, quote exact text, and keep what changes separate from what must stay. For edits, change one thing per turn and repeat the details to preserve, and the model holds identity, layout, and lettering steady from one draft to the next.</p>
+    {/* ──────────────── Check the Result ──────────────── */}
+    <h2>8. Check the Result</h2>
+    <p>Before you use an image, check it against your requirements:</p>
+    <ul>
+      <li>Can you read every word, and does it match the requested text? Are diagram labels and relationships correct?</li>
+      <li>Do identities, product shapes, labels, and reference details stay intact?</li>
+      <li>Did the edit change only what you asked for?</li>
+      <li>If you need transparency, does the decoded file actually contain transparent pixels?</li>
+    </ul>
+    <p className="text-sm">
+      Examples from OpenAI&rsquo;s{' '}
+      <a href="https://developers.openai.com/api/docs/guides/image-prompting" target="_blank" rel="noopener noreferrer">GPT Image 2.6 prompting guide</a>.
+    </p>
   </article>
 );
 

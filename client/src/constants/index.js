@@ -5,10 +5,10 @@ export const IMAGE_MODELS = [
     generatable: false,
     iconLogo: '/brand-logos/openAI.svg',
     statIconClass: 'w-8 h-8',
-    iconScale: 1.25, // the OpenAI knot is thin line work that already fills its box, so it's scaled up to match the solid G
+    iconScale: 1.125, // the OpenAI knot is thin line work, so it reads smaller than the solid G at the same size
+    iconScaleDesktop: 1.25, // on desktop it gets a little more to match the G
     placeholderScale: 1.125, // the large empty-image placeholders get less, so the knot keeps the G's margin
-    chipScale: 1.4, // at filter-chip size its lines blur thinner still, so the chips get more
-    chipScaleDesktop: 1.55, // a touch more on desktop, still inside the chip
+    chipScale: 1.55, // at filter-chip size its lines blur thinner still, so the chips get more
   },
   {
     id: 'gpt-image-1.5',
@@ -16,10 +16,10 @@ export const IMAGE_MODELS = [
     generatable: false,
     iconLogo: '/brand-logos/openAI.svg',
     statIconClass: 'w-8 h-8',
-    iconScale: 1.25,
+    iconScale: 1.125,
+    iconScaleDesktop: 1.25,
     placeholderScale: 1.125,
-    chipScale: 1.4,
-    chipScaleDesktop: 1.55,
+    chipScale: 1.55,
   },
   {
     id: 'nano-banana-2',
@@ -27,6 +27,9 @@ export const IMAGE_MODELS = [
     generatable: false,
     iconLogo: '/brand-logos/whiteG.svg',
     statIconClass: 'w-8 h-8',
+    iconScale: 1.15, // the G and BFL marks read a touch small next to the OpenAI knot; 1.15 in every spot
+    placeholderScale: 1.15,
+    chipScale: 1.15,
   },
   {
     id: 'flux-2',
@@ -34,6 +37,9 @@ export const IMAGE_MODELS = [
     generatable: false,
     iconLogo: '/brand-logos/black-forest-labs.svg',
     statIconClass: 'w-10 h-10',
+    iconScale: 1.15,
+    placeholderScale: 1.15,
+    chipScale: 1.15,
   },
   {
     id: 'gpt-image-2.6-sunburst',
@@ -44,10 +50,10 @@ export const IMAGE_MODELS = [
     textLogo: '/brand-logos/OpenAI-text.svg',
     iconLogo: '/brand-logos/openAI.svg',
     statIconClass: 'w-8 h-8',
-    iconScale: 1.25,
+    iconScale: 1.125,
+    iconScaleDesktop: 1.25,
     placeholderScale: 1.125,
-    chipScale: 1.4,
-    chipScaleDesktop: 1.55,
+    chipScale: 1.55,
   },
   {
     id: 'nano-banana-3',
@@ -58,6 +64,9 @@ export const IMAGE_MODELS = [
     textLogo: '/brand-logos/Google.svg',
     iconLogo: '/brand-logos/whiteG.svg',
     statIconClass: 'w-8 h-8',
+    iconScale: 1.15,
+    placeholderScale: 1.15,
+    chipScale: 1.15,
   },
   {
     id: 'flux-3.1',
@@ -68,6 +77,9 @@ export const IMAGE_MODELS = [
     textLogo: '/brand-logos/BFL.svg',
     iconLogo: '/brand-logos/black-forest-labs.svg',
     statIconClass: 'w-10 h-10',
+    iconScale: 1.15,
+    placeholderScale: 1.15,
+    chipScale: 1.15,
   },
 ];
 
