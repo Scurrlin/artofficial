@@ -8,6 +8,7 @@ export const IMAGE_MODELS = [
     iconScale: 1.25, // the OpenAI knot is thin line work that already fills its box, so it's scaled up to match the solid G
     placeholderScale: 1.125, // the large empty-image placeholders get less, so the knot keeps the G's margin
     chipScale: 1.4, // at filter-chip size its lines blur thinner still, so the chips get more
+    chipScaleDesktop: 1.55, // a touch more on desktop, still inside the chip
   },
   {
     id: 'gpt-image-1.5',
@@ -18,6 +19,7 @@ export const IMAGE_MODELS = [
     iconScale: 1.25,
     placeholderScale: 1.125,
     chipScale: 1.4,
+    chipScaleDesktop: 1.55,
   },
   {
     id: 'nano-banana-2',
@@ -36,8 +38,8 @@ export const IMAGE_MODELS = [
   {
     id: 'gpt-image-2.6-sunburst',
     label: 'Gpt Image 2.6 Sunburst',
-    bestFor: 'Finely detailed visuals with consistent, precise edits',
-    strengths: ['Fine visual detail', 'Consistency across edits', 'Transparent background support'],
+    bestFor: 'Production ready visuals with granular editing',
+    strengths: ['High fidelity photorealism', 'Reliable text rendering', 'Multi-image compositing'],
     promptTip: 'Choose what to change and what to keep between drafts to prevent iterative drift',
     textLogo: '/brand-logos/OpenAI-text.svg',
     iconLogo: '/brand-logos/openAI.svg',
@@ -45,12 +47,13 @@ export const IMAGE_MODELS = [
     iconScale: 1.25,
     placeholderScale: 1.125,
     chipScale: 1.4,
+    chipScaleDesktop: 1.55,
   },
   {
     id: 'nano-banana-3',
     label: 'Nano Banana 3',
-    bestFor: 'Efficient generation that reasons before it draws',
-    strengths: ['Built in reasoning step', 'Image search grounding', 'Text and image editing in one model'],
+    bestFor: 'Cognitive generation with real time web knowledge',
+    strengths: ['Deep prompt reasoning', 'Search powered visual context', 'Multilingual text support'],
     promptTip: 'Utilize creative director controls for specific lighting, camera, and lens settings',
     textLogo: '/brand-logos/Google.svg',
     iconLogo: '/brand-logos/whiteG.svg',
@@ -59,9 +62,9 @@ export const IMAGE_MODELS = [
   {
     id: 'flux-3.1',
     label: 'FLUX 3.1',
-    bestFor: 'Design work that needs crisp typography and fine detail',
-    strengths: ['Clean typography', 'Fine detail and texture', 'Fast for a frontier model'],
-    promptTip: 'Put exact on-image text in quotes and lead with the most important elements',
+    bestFor: 'Expert design work with exact color and typography control',
+    strengths: ['Precise color variant recognition', 'Clean marketing layouts', 'JSON structured prompts'],
+    promptTip: 'Use hex codes for colors, quotes for text, and JSON for complex scenes',
     textLogo: '/brand-logos/BFL.svg',
     iconLogo: '/brand-logos/black-forest-labs.svg',
     statIconClass: 'w-10 h-10',

@@ -9,6 +9,10 @@
 
 @custom-variant short (@media (max-height: 780px));
 
+/* Tailwind v4 wraps hover: in @media (hover: hover), which drops it on touch screens. Restore v3's plain
+   :hover so a tap on a card still shows its name, copy and download bar on iPhone. */
+@custom-variant hover (&:hover);
+
 /* Keep Tailwind v3 defaults: gray-200 borders and pointer cursors on buttons. */
 @layer base {
   *,
