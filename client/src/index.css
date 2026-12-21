@@ -55,18 +55,22 @@ body::before {
     background: linear-gradient(to bottom right, #6dadeb, #b98ae0, #f09898, #e8a878 90%);
 }
 
-/* Experiment: iOS 26 Safari tints its bottom toolbar from fixed elements at the bottom edge (the gradient
-   above). This empty, transparent strip sits on top so Safari reads it instead. Rollback: delete this block. */
-body::after {
-    content: '';
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 5px;
-    background: transparent;
-    z-index: 2147483647;
-    pointer-events: none;
+/* iOS 26 Safari: black behind the bottom toolbar, all the time. The box (last in index.html's body) shows in
+   the last 6px of the page and runs on down behind the toolbar. It must be a real element: Safari takes the
+   toolbar's color from the fixed element 4px above the bottom edge, and credits a pseudo-element's box to its
+   host. It must overlap the page: WebKit gives a fixed box wholly outside the viewport no layer of its own. It
+   must stay over 10px and well under the screen's height, or Safari won't use its color. */
+@supports (-webkit-touch-callout: none) {
+    .toolbar-backing {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: -200px;
+        height: 206px;
+        z-index: 2147483647;
+        background: #000;
+        pointer-events: none;
+    }
 }
 
 @media screen and (min-width: 480px) {

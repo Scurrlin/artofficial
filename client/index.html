@@ -5,11 +5,10 @@
     <link rel="icon" type="image/png" href="/SClogo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#10131f" />
-    <!-- iOS 26 Safari won't draw the fixed gradient (index.css) under its floating toolbar, so the page itself
-         shows there. Inline so it's in place on first paint: the colours where the gradient meets the toolbar.
-         No solid background-color: Safari 26 would tint its top status-bar area with it. -->
+    <!-- Black base under the fixed gradient (index.css). iOS Safari shows it behind the clock and when the page
+         is pulled past its ends. Inline so it's in place on first paint. -->
     <style>
-      html { background: linear-gradient(to right, #d391be, #f09898 32%, #e8a878 92%); }
+      html { background: #000; }
     </style>
     <meta name="description" content="Check out my AI image generator!" />
     <meta name="robots" content="index, follow" />
@@ -75,6 +74,7 @@
   </head>
   <body>
     <div id="root"></div>
+    <div class="toolbar-backing" aria-hidden="true"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
