@@ -99,7 +99,7 @@ const App = () => {
           <div className="flex space-x-4">
             <button
               onClick={scrollToTop}
-              className="font-inter font-medium bg-[#10131f] text-white px-4 py-2 rounded-md cursor-pointer"
+              className="font-inter font-medium bg-[#10131f] text-white px-4 max-[375px]:px-3 py-2 rounded-md cursor-pointer whitespace-nowrap"
               aria-label="Scroll to top"
             >
               Back to Top
@@ -107,7 +107,7 @@ const App = () => {
 
             <Link
               to="/create-post"
-              className="font-inter font-medium bg-[#10131f] text-white px-4 py-2 rounded-md cursor-pointer"
+              className="font-inter font-medium bg-[#10131f] text-white px-4 max-[375px]:px-3 py-2 rounded-md cursor-pointer"
             >
               Create
             </Link>
