@@ -55,6 +55,23 @@ body::before {
     background: linear-gradient(to bottom right, #6dadeb, #b98ae0, #f09898, #e8a878 90%);
 }
 
+/* Stop the gradient one screen before the end of a prompt guide (the only <article>), where the guide already
+   covers it. Otherwise it shows below the guide when iOS Safari is pulled past the end of the page. */
+@supports (animation-timeline: scroll()) {
+    body:has(article)::before {
+        animation: stop-gradient linear forwards;
+        animation-timeline: scroll(root);
+        animation-range: calc(100% - 100vh) 100%;
+    }
+}
+
+@keyframes stop-gradient {
+    from,
+    to {
+        visibility: hidden;
+    }
+}
+
 /* iOS 26 Safari colours its bottom toolbar from fixed elements at the bottom edge (the gradient above). This
    empty, transparent strip sits on top so Safari reads it instead and the toolbar stays see-through. */
 body::after {
