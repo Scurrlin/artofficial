@@ -56,8 +56,9 @@ body::before {
 }
 
 /* Stop the gradient one screen before the end of a prompt guide (the only <article>), where the guide already
-   covers it. Otherwise it shows below the guide when iOS Safari is pulled past the end of the page. */
-@supports (animation-timeline: scroll()) {
+   covers it. Otherwise it shows below the guide when iOS Safari is pulled past the end of the page. Only iOS
+   supports -webkit-touch-callout, so other browsers skip this. */
+@supports (animation-timeline: scroll()) and (-webkit-touch-callout: none) {
     body:has(article)::before {
         animation: stop-gradient linear forwards;
         animation-timeline: scroll(root);

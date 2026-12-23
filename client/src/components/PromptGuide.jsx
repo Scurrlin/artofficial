@@ -6,8 +6,7 @@ const PromptGuide = React.memo(({ selectedModel }) => {
   if (!GuideComponent) return null;
 
   return (
-    // Two screens tall so the stop-gradient rule (index.css) doesn't hide the gradient while a guide loads
-    <Suspense fallback={<div className="min-h-[200vh]" />}>
+    <Suspense fallback={<div className="min-h-screen" />}>
       <GuideComponent />
     </Suspense>
   );
