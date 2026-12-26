@@ -25,7 +25,7 @@ class Boundary extends React.Component {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="font-medium bg-[#10131f] text-white px-4 py-2 rounded-md cursor-pointer"
+          className="font-medium bg-[#10131f] text-white px-4 py-2 rounded-md focus-visible:-outline-offset-5 cursor-pointer"
         >
           Reload
         </button>

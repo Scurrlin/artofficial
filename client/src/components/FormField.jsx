@@ -118,7 +118,7 @@ const FormField = ({
             type="button"
             onClick={handleSurpriseMe}
             disabled={disabled}
-            className="font-semibold text-xs bg-[#10131f] py-1 px-2 rounded-[5px] text-white disabled:opacity-50 disabled:cursor-not-allowed"
+            className="font-semibold text-xs bg-[#10131f] py-1 px-2 rounded-[5px] text-white focus-visible:-outline-offset-3 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Surprise me
           </button>
@@ -182,7 +182,7 @@ const FormField = ({
             value={value}
             onChange={handleChange}
             required
-            className={`bg-white/70 backdrop-blur-md border border-white/30 text-[#10131f] placeholder:text-gray-600 text-base rounded-lg focus:ring-[#10131f] focus:border-[#10131f] outline-hidden block w-full p-3 pr-13 resize-none overflow-y-auto prompt-textarea ${fullScreenPrompt ? 'flex-1' : ''}`}
+            className={`bg-white/70 backdrop-blur-md border border-white/30 text-[#10131f] placeholder:text-gray-600 text-base rounded-lg focus:ring-[#10131f] focus:border-[#10131f] focus-visible:-outline-offset-2 block w-full p-3 pr-13 resize-none overflow-y-auto prompt-textarea ${fullScreenPrompt ? 'flex-1' : ''}`}
             style={fullScreenPrompt ? undefined : { height: '125px', maxHeight: '125px' }}
           />
         )}
@@ -193,7 +193,7 @@ const FormField = ({
               onClick={onJsonModeToggle}
               disabled={disabled}
               title={jsonMode ? 'Switch to text prompt' : 'Switch to JSON prompt'}
-              className={`p-1.5 rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`p-1.5 rounded-md transition-colors cursor-pointer focus-visible:-outline-offset-3 disabled:opacity-50 disabled:cursor-not-allowed ${
                 jsonMode
                   ? 'bg-white text-[#10131f] hover:bg-white/80'
                   : 'bg-[#10131f] text-white hover:bg-[#10131f]/80'
@@ -208,7 +208,7 @@ const FormField = ({
               onClick={onFullScreenToggle}
               disabled={disabled}
               title={fullScreenPrompt ? 'Exit full screen' : 'Full screen'}
-              className={`p-1.5 rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`p-1.5 rounded-md transition-colors cursor-pointer focus-visible:-outline-offset-3 disabled:opacity-50 disabled:cursor-not-allowed ${
                 jsonMode
                   ? 'bg-white text-[#10131f] hover:bg-white/80'
                   : 'bg-[#10131f] text-white hover:bg-[#10131f]/80'
@@ -223,7 +223,7 @@ const FormField = ({
               onClick={() => handleChange({ target: { name, value: '' } })}
               disabled={disabled || !value}
               title="Clear prompt"
-              className={`p-1.5 rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`p-1.5 rounded-md transition-colors cursor-pointer focus-visible:-outline-offset-3 disabled:opacity-50 disabled:cursor-not-allowed ${
                 jsonMode
                   ? 'bg-white text-[#10131f] hover:bg-white/80'
                   : 'bg-[#10131f] text-white hover:bg-[#10131f]/80'
@@ -243,7 +243,7 @@ const FormField = ({
         value={value}
         onChange={handleChange}
         required
-        className="bg-white/70 backdrop-blur-md border border-white/30 text-[#10131f] placeholder:text-gray-600 text-base rounded-lg focus:ring-[#10131f] focus:border-[#10131f] outline-hidden block w-full p-3"
+        className="bg-white/70 backdrop-blur-md border border-white/30 text-[#10131f] placeholder:text-gray-600 text-base rounded-lg focus:ring-[#10131f] focus:border-[#10131f] focus-visible:-outline-offset-2 block w-full p-3"
       />
     )}
   </div>

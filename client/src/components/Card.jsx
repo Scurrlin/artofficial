@@ -114,7 +114,7 @@ const Card = ({ _id, name, prompt, photo, priority, modelId }) => {
                 <button
                   type="button"
                   onClick={copyPrompt}
-                  className="outline-hidden bg-transparent border-none cursor-pointer"
+                  className="bg-transparent border-none text-white rounded-[4px] cursor-pointer"
                   title="Copy prompt"
                 >
                   <img src="/copy.svg" alt="Copy prompt" className="w-6 h-6" />
@@ -122,7 +122,7 @@ const Card = ({ _id, name, prompt, photo, priority, modelId }) => {
                 <button
                   type="button"
                   onClick={() => downloadImage(_id, photo)}
-                  className="outline-hidden bg-transparent border-none cursor-pointer"
+                  className="bg-transparent border-none text-white rounded-[4px] cursor-pointer"
                   title="Download image"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" viewBox="0 0 32 32" fill="#ffffff" aria-hidden="true">

@@ -42,10 +42,10 @@ const ModelSelector = ({ selectedModel, onChange, disabled }) => {
               type="button"
               disabled={disabled}
               onClick={() => onChange(model.id)}
-              className={`w-14 h-14 flex items-center justify-center rounded-md transition-all border cursor-pointer
+              className={`w-14 h-14 flex items-center justify-center rounded-md transition-all border focus-visible:-outline-offset-5 cursor-pointer
                 disabled:opacity-50 disabled:cursor-not-allowed
                 ${isSelected
-                  ? 'bg-[#10131f] border-[#10131f]'
+                  ? 'bg-[#10131f] border-[#10131f] text-white'
                   : 'bg-white/70 backdrop-blur-md border-[#10131f]/30 hover:border-[#10131f]/60'
                 }`}
               title={model.label}

@@ -24,7 +24,7 @@ const GuideTabs = ({ children }) => {
             key={tab.props.title}
             type="button"
             onClick={() => setActive(i)}
-            className={`px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer rounded-t-md ${
+            className={`px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:-outline-offset-4 cursor-pointer rounded-t-md ${
               i === active
                 ? 'text-white border-b-2 border-[#6dadeb] bg-white/5'
                 : 'text-white/50 hover:text-white/80'

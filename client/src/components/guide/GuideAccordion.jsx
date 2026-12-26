@@ -26,7 +26,7 @@ const GuideAccordion = ({ title, children }) => {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between px-4 py-3 text-left text-white/90 font-medium text-sm hover:bg-white/5 transition-colors cursor-pointer"
+        className="w-full flex items-center justify-between px-4 py-3 text-left text-white/90 font-medium text-sm hover:bg-white/5 transition-colors focus-visible:-outline-offset-2 focus-visible:rounded-lg cursor-pointer"
       >
         {title}
         <svg

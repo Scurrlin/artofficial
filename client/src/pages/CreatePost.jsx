@@ -220,7 +220,7 @@ const CreatePost = ({ onBusyChange, selectedModel, onModelChange }) => {
                   type="button"
                   onClick={generateImage}
                   disabled={generatingImg || loading}
-                  className="text-white bg-[#10131f] font-medium rounded-md text-base px-5 py-2.5 text-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="text-white bg-[#10131f] font-medium rounded-md focus-visible:-outline-offset-5 text-base px-5 py-2.5 text-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {generatingImg ? 'Generating...' : 'Generate'}
                 </button>
@@ -228,7 +228,7 @@ const CreatePost = ({ onBusyChange, selectedModel, onModelChange }) => {
                   type={generatingImg ? 'button' : 'submit'}
                   onClick={generatingImg ? cancelGeneration : undefined}
                   disabled={!generatingImg && (!form.photo || loading)}
-                  className="text-white bg-[#10131f] font-medium rounded-md text-base px-5 py-2.5 text-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="text-white bg-[#10131f] font-medium rounded-md focus-visible:-outline-offset-5 text-base px-5 py-2.5 text-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? 'Sharing...' : generatingImg ? 'Cancel' : 'Add to Feed'}
                 </button>

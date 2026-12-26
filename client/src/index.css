@@ -27,6 +27,16 @@
   [role='button']:not(:disabled) {
     cursor: pointer;
   }
+
+  /* Keyboard focus: a box in the text's own color, no bigger than the words, button, or field it marks. */
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  a:focus-visible {
+    border-radius: 4px;
+  }
 }
 
 @layer base {
@@ -134,6 +144,8 @@ textarea:-webkit-autofill {
 }
 
 .json-editor-wrapper:focus-within {
+  outline: 2px solid #d4d4d4;
+  outline-offset: -2px;
   scrollbar-color: #666e75 transparent;
 }
 

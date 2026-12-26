@@ -16,7 +16,7 @@ const Chip = ({ active, onClick, label, count, iconLogo, iconPx, iconScale = 1 }
     type="button"
     onClick={onClick}
     aria-pressed={active}
-    className={`inline-flex items-center gap-1 @min-[448px]:gap-1.5 rounded-lg px-2 @min-[448px]:px-2.5 py-1.5 text-xs @min-[448px]:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+    className={`inline-flex items-center gap-1 @min-[448px]:gap-1.5 rounded-lg px-2 @min-[448px]:px-2.5 py-1.5 text-xs @min-[448px]:text-sm font-medium whitespace-nowrap transition-colors focus-visible:-outline-offset-4 cursor-pointer ${
       active ? 'bg-[#10131f] text-white' : 'bg-white/70 text-[#10131f] hover:bg-white'
     }`}
   >
