@@ -37,6 +37,13 @@
   a:focus-visible {
     border-radius: 4px;
   }
+
+  /* Only for the Tab key. data-pointer is on from the first click or tap until Tab is pressed (see main.jsx). */
+  html[data-pointer] :focus-visible,
+  html[data-pointer] :focus-visible *,
+  html[data-pointer] :focus-visible::before {
+    outline: none !important;
+  }
 }
 
 @layer base {
@@ -143,9 +150,12 @@ textarea:-webkit-autofill {
   scrollbar-color: transparent transparent;
 }
 
-.json-editor-wrapper:focus-within {
+.json-editor-wrapper:focus-within:where(html:not([data-pointer]) *) {
   outline: 2px solid #d4d4d4;
   outline-offset: -2px;
+}
+
+.json-editor-wrapper:focus-within {
   scrollbar-color: #666e75 transparent;
 }
 

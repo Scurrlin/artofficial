@@ -85,7 +85,7 @@ const GuideCodeBlock = ({ language = 'text', children, label }) => {
       <button
         type="button"
         onClick={handleCopy}
-        className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-white/5 text-white/40 focus-visible:-outline-offset-2 focus-visible:text-white cursor-pointer"
+        className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-white/5 text-white/40 focus-visible:-outline-offset-2 in-[html:not([data-pointer])]:focus-visible:text-white cursor-pointer"
         aria-label="Copy code"
       >
         {copied ? <CheckIcon /> : <CopyIcon />}
