@@ -3,12 +3,12 @@ import { flushSync } from 'react-dom';
 import { brandIconSize, copyPrompt, downloadImage, looksLikeJson, optimizedImageUrl, placeholderImageUrl, responsiveSrcSet } from '../utils';
 import { IMAGE_MODELS } from '../constants';
 
-const STACKED = '(max-width: 899px) 100vw, (orientation: portrait) 100vw';
-const SIZES = `${STACKED}, 90vh`;
+const SIZES = '(max-width: 899px) 100vw, (orientation: portrait) 100vw, 90vh';
+const UP_NEXT_SIZES = '(max-width: 899px) 50vw, (orientation: portrait) 50vw, 292px';
 const GLIDE = 'cubic-bezier(0.4, 0, 0.1, 1)';
 const FADE_IN = [{ opacity: 0 }, { opacity: 1 }];
 const FADE_OUT = [{ opacity: 1 }, { opacity: 0 }];
-// Enough to fill the panel on a large monitor. Phones show the first three (index.css).
+// Enough to fill the panel on a large monitor. Phones and tablets show the first four (index.css).
 const UP_NEXT_COUNT = 5;
 
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -317,7 +317,7 @@ const ImageViewer = ({ posts, startId, onClose }) => {
                         key={next._id}
                         src={optimizedImageUrl(next.photo, 640)}
                         srcSet={responsiveSrcSet(next.photo)}
-                        sizes={`${STACKED}, 292px`}
+                        sizes={UP_NEXT_SIZES}
                         alt=""
                         loading="lazy"
                         onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }}

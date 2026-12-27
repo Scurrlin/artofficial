@@ -247,7 +247,7 @@ html.viewer-open {
 
 /* Phones, and windows that are narrow or taller than they are wide, scroll all of this as one. */
 .viewer-layout {
-    --image: min(100vw, 62dvh);
+    --image: min(100vw - 32px, 62dvh);
     position: relative;
     display: grid;
     grid-template: auto 1fr / minmax(0, 1fr);
@@ -260,6 +260,8 @@ html.viewer-open {
     grid-area: 1 / 1;
     width: min(100%, var(--image));
     aspect-ratio: 1;
+    margin-top: max(16px, 2dvh);
+    border-radius: 12px;
     justify-self: center;
     object-fit: cover;
     background-size: cover;
@@ -301,12 +303,18 @@ html.viewer-open {
     box-shadow: -2px 0 #10131f, 2px 0 #10131f;
 }
 
-/* As wide as the image above it, so it runs past the text and still shows when the prompt scrolls under it. */
 .viewer-top::after {
     content: '';
     position: absolute;
-    inset: auto calc((100% - var(--image)) / 2) 0;
+    inset: auto 0 0;
     border-bottom: 1px solid rgb(255 255 255 / 0.16);
+}
+
+/* On a phone it runs the full width of the screen, so it still shows when the prompt scrolls under it. */
+@media (max-width: 639px) {
+    .viewer-top::after {
+        inset-inline: calc((100% - 100vw) / 2);
+    }
 }
 
 .viewer-name {
@@ -390,9 +398,13 @@ html.viewer-open {
     object-fit: cover;
 }
 
-/* Stacked under the image, or on a phone on its side, five would only add scrolling. */
+/* On phones and tablets, one column would make these as large as the open image. */
 @media (orientation: portrait), (max-width: 899px), (max-height: 500px) {
-    .viewer-up-next > :nth-child(n + 4) {
+    .viewer-up-next {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .viewer-up-next > :nth-child(n + 5) {
         display: none;
     }
 }
@@ -422,6 +434,7 @@ html.viewer-open {
 
     .viewer-image {
         width: 100%;
+        margin-top: 0;
         border-radius: 12px 0 0 12px;
     }
 
