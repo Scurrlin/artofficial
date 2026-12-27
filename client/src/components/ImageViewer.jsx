@@ -3,7 +3,8 @@ import { flushSync } from 'react-dom';
 import { brandIconSize, copyPrompt, downloadImage, looksLikeJson, optimizedImageUrl, placeholderImageUrl, responsiveSrcSet } from '../utils';
 import { IMAGE_MODELS } from '../constants';
 
-const SIZES = '(max-width: 899px) 100vw, 90vh';
+const STACKED = '(max-width: 899px) 100vw, (orientation: portrait) 100vw';
+const SIZES = `${STACKED}, 90vh`;
 const GLIDE = 'cubic-bezier(0.4, 0, 0.1, 1)';
 const FADE_IN = [{ opacity: 0 }, { opacity: 1 }];
 const FADE_OUT = [{ opacity: 1 }, { opacity: 0 }];
@@ -24,8 +25,8 @@ const formatPrompt = (prompt) => {
   }
 };
 
-const IconButton = ({ label, path, className = '', onClick, ref }) => (
-  <button ref={ref} type="button" aria-label={label} onClick={onClick} className={`viewer-icon ${className}`}>
+const IconButton = ({ label, path, onClick, ref }) => (
+  <button ref={ref} type="button" aria-label={label} onClick={onClick} className="viewer-icon">
     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={path} />
     </svg>
@@ -285,7 +286,7 @@ const ImageViewer = ({ posts, startId, onClose }) => {
                     <IconButton label="Next image" path="M9 5l7 7-7 7" onClick={() => step(1)} />
                   </>
                 )}
-                <IconButton ref={closeButtonRef} label="Close" path="M5 5l14 14M19 5L5 19" className="viewer-close" onClick={close} />
+                <IconButton ref={closeButtonRef} label="Close" path="M5 5l14 14M19 5L5 19" onClick={close} />
               </div>
             </div>
             <div ref={bodyRef} className="viewer-body">
@@ -293,24 +294,21 @@ const ImageViewer = ({ posts, startId, onClose }) => {
                 {formatPrompt(post.prompt)}
               </p>
               {upNext.length > 0 && (
-                <div>
-                  <p className="mb-2 text-[13px] text-[#b9bfd0]">Up next</p>
-                  <div className="viewer-up-next-images">
-                    {/* Keyed by position, so the button that was pressed keeps the keyboard focus. */}
-                    {upNext.map((next, i) => (
-                      <button key={i} type="button" aria-label={`Up next: ${next.prompt}`} onClick={() => step(i + 1)}>
-                        <img
-                          key={next._id}
-                          src={optimizedImageUrl(next.photo, 640)}
-                          srcSet={responsiveSrcSet(next.photo)}
-                          sizes="(max-width: 899px) 100vw, 292px"
-                          alt=""
-                          loading="lazy"
-                          onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }}
-                        />
-                      </button>
-                    ))}
-                  </div>
+                <div className="viewer-up-next">
+                  {/* Keyed by position, so the button that was pressed keeps the keyboard focus. */}
+                  {upNext.map((next, i) => (
+                    <button key={i} type="button" aria-label={`Up next: ${next.prompt}`} onClick={() => step(i + 1)}>
+                      <img
+                        key={next._id}
+                        src={optimizedImageUrl(next.photo, 640)}
+                        srcSet={responsiveSrcSet(next.photo)}
+                        sizes={`${STACKED}, 292px`}
+                        alt=""
+                        loading="lazy"
+                        onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }}
+                      />
+                    </button>
+                  ))}
                 </div>
               )}
             </div>
