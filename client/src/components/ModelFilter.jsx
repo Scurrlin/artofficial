@@ -1,8 +1,6 @@
 import React from 'react';
 import { IMAGE_MODELS } from '../constants';
-
-// Scales each logo by the same factor as its StatCard size, so the three brand marks stay balanced.
-const iconSize = (statIconClass = 'w-12') => Number(statIconClass.match(/w-(\d+)/)?.[1] || 12) * 1.4;
+import { brandIconBase } from '../utils';
 
 // Brands in the order they first appear in IMAGE_MODELS (OpenAI, Google, BFL), keyed by logo.
 const BRAND_ORDER = [...new Set(IMAGE_MODELS.map((m) => m.iconLogo))];
@@ -63,7 +61,7 @@ const ModelFilter = ({ posts, value, onChange }) => {
             label={m.label}
             count={counts[m.id] || 0}
             iconLogo={m.iconLogo}
-            iconPx={iconSize(m.statIconClass)}
+            iconPx={brandIconBase(m.statIconClass)}
             iconScale={m.chipScale ?? m.iconScale}
           />
         ))}

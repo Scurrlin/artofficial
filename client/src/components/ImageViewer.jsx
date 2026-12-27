@@ -1,18 +1,19 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { copyPrompt, downloadImage, looksLikeJson, optimizedImageUrl, placeholderImageUrl, responsiveSrcSet } from '../utils';
+import { brandIconSize, copyPrompt, downloadImage, looksLikeJson, optimizedImageUrl, placeholderImageUrl, responsiveSrcSet } from '../utils';
 import { IMAGE_MODELS } from '../constants';
 
 const SIZES = '(max-width: 899px) 100vw, 90vh';
-const EASE = 'cubic-bezier(0.22, 0.8, 0.24, 1)';
-const FADE = [{ opacity: 0 }, { opacity: 1 }];
+const GLIDE = 'cubic-bezier(0.4, 0, 0.1, 1)';
+const FADE_IN = [{ opacity: 0 }, { opacity: 1 }];
+const FADE_OUT = [{ opacity: 1 }, { opacity: 0 }];
 const UP_NEXT_COUNT = 3;
 
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const cardImage = (id) => document.querySelector(`[data-post-image="${id}"]`);
 
 const animate = (element, frames, options) =>
-  element?.animate?.(frames, { easing: EASE, fill: 'both', ...options, ...(calm() && { duration: 1 }) });
+  element?.animate?.(frames, { easing: 'ease', fill: 'both', ...options, ...(calm() && { duration: 1, delay: 0 }) });
 
 const formatPrompt = (prompt) => {
   if (!looksLikeJson(prompt)) return prompt;
@@ -23,9 +24,9 @@ const formatPrompt = (prompt) => {
   }
 };
 
-const IconButton = ({ label, path, className, onClick, ref }) => (
-  <button ref={ref} data-viewer-fade type="button" aria-label={label} onClick={onClick} className={`viewer-icon viewer-button ${className}`}>
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+const IconButton = ({ label, path, className = '', onClick, ref }) => (
+  <button ref={ref} type="button" aria-label={label} onClick={onClick} className={`viewer-icon ${className}`}>
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={path} />
     </svg>
   </button>
@@ -33,7 +34,9 @@ const IconButton = ({ label, path, className, onClick, ref }) => (
 
 /* The site header stays visible and usable above this, so it isn't a modal dialog. Home makes the feed inert. */
 const ImageViewer = ({ posts, startId, onClose }) => {
-  const [index, setIndex] = useState(() => Math.max(0, posts.findIndex((post) => post._id === startId)));
+  // The last layer is the open image. Any before it are still being faded over.
+  const [layers, setLayers] = useState(() => [{ key: 0, index: Math.max(0, posts.findIndex((post) => post._id === startId)) }]);
+  const { key: openKey, index } = layers.at(-1);
   const post = posts[index];
   const model = IMAGE_MODELS.find((m) => m.id === post.modelId);
   const upNext = Array.from(
@@ -46,35 +49,57 @@ const ImageViewer = ({ posts, startId, onClose }) => {
   const viewRef = useRef(null);
   const infoRef = useRef(null);
   const imageRef = useRef(null);
-  const upNextRef = useRef(null);
+  const creditRef = useRef(null);
+  const bodyRef = useRef(null);
   const closeButtonRef = useRef(null);
   const busyRef = useRef(false);
   const directionRef = useRef(1);
   const failedRef = useRef(new Set());
   const touchRef = useRef(null);
+  const stopRef = useRef(null);
 
-  // The image grows out of its card, and back into it on the way out.
+  // The image grows out of its card and the details follow once it has nearly landed. Closing clears the details
+  // first, then the image settles back into its card. The card is hidden meanwhile, so there's only ever one copy.
   const play = useCallback(async (id, back = false) => {
     const image = imageRef.current;
-    const card = cardImage(id)?.getBoundingClientRect();
+    const card = cardImage(id);
+    const from = card?.getBoundingClientRect();
     const full = image.getBoundingClientRect();
-    const options = { duration: back ? 320 : 460, direction: back ? 'reverse' : 'normal' };
     // Scrolled past the image on a phone, there's nothing on screen to shrink, so it just fades.
-    const grow = card && full.width && full.bottom > rootRef.current.offsetTop
-      ? [
-          { transform: `translate(${card.left - full.left}px, ${card.top - full.top}px) scale(${card.width / full.width})` },
-          { transform: 'none' },
-        ]
-      : FADE;
+    const grows = from && full.width && full.bottom > rootRef.current.offsetTop;
+    const run = (element, frames, options) => animate(element, back ? [...frames].reverse() : frames, options);
+    const move = { duration: back ? 440 : 520, easing: GLIDE };
+    const details = back ? { duration: 120 } : { duration: 260, delay: 300 };
     const animations = [
-      animate(image, grow, options),
-      animate(veilRef.current, FADE, options),
-      animate(viewRef.current, FADE, { ...options, pseudoElement: '::before' }),
-      ...[...rootRef.current.querySelectorAll('[data-viewer-fade]')].map((element) => animate(element, FADE, options)),
-    ].filter(Boolean);
-    await Promise.allSettled(animations.map((animation) => animation.finished));
+      run(veilRef.current, FADE_IN, back ? { duration: 340, delay: 100 } : { duration: 340 }),
+      run(infoRef.current, FADE_IN, details),
+      run(viewRef.current, FADE_IN, { ...details, pseudoElement: '::before' }),
+    ];
+    if (grows) {
+      const scale = from.width / full.width;
+      const corner = `${parseFloat(getComputedStyle(card.parentElement).borderTopLeftRadius) / scale}px`;
+      animations.push(
+        run(image, [
+          { transform: `translate(${from.left - full.left}px, ${from.top - full.top}px) scale(${scale})` },
+          { transform: 'none' },
+        ], move),
+        run(image, [{ borderRadius: `${corner} ${corner} 0 0` }, { borderRadius: getComputedStyle(image).borderRadius }], move),
+      );
+      card.style.visibility = 'hidden';
+    } else {
+      animations.push(run(image, FADE_IN, { duration: 260 }));
+    }
+    const showCard = () => { if (card) card.style.visibility = ''; };
+    const stop = () => {
+      animations.forEach((animation) => animation?.cancel());
+      showCard();
+    };
+    stopRef.current = stop;
+    const finished = await Promise.all(animations.map((animation) => animation?.finished)).then(() => true, () => false);
+    if (!finished) return;
     // Going back, the last frame has to hold until the viewer unmounts.
-    if (!back) animations.forEach((animation) => animation.cancel());
+    if (back) showCard();
+    else stop();
   }, []);
 
   const placeVeil = useCallback(() => {
@@ -104,6 +129,7 @@ const ImageViewer = ({ posts, startId, onClose }) => {
     return () => {
       window.removeEventListener('resize', placeVeil);
       window.removeEventListener('scroll', placeVeil);
+      stopRef.current?.();
       unlockScroll();
     };
   }, [placeVeil, play, startId]);
@@ -117,6 +143,7 @@ const ImageViewer = ({ posts, startId, onClose }) => {
       card.scrollIntoView({ block: 'center' });
       placeVeil();
     }
+    setLayers((current) => current.slice(-1));
     await play(post._id, true);
     flushSync(onClose);
     card?.querySelector('[data-open-image]')?.focus({ preventScroll: true });
@@ -126,26 +153,37 @@ const ImageViewer = ({ posts, startId, onClose }) => {
     if (busyRef.current || posts.length < 2) return;
     busyRef.current = true;
     directionRef.current = Math.sign(offset);
-    const fades = [imageRef, upNextRef].map((ref) => animate(ref.current, [...FADE].reverse(), { duration: 130 }));
+    const fades = [creditRef, bodyRef].map((ref) => animate(ref.current, FADE_OUT, { duration: 110 }));
     await Promise.allSettled(fades.map((fade) => fade?.finished));
-    setIndex((current) => (current + offset + posts.length) % posts.length);
+    setLayers((current) => {
+      const { key, index: from } = current.at(-1);
+      return [...current, { key: key + 1, index: (from + offset + posts.length) % posts.length }];
+    });
     busyRef.current = false;
   }, [posts.length]);
 
-  // The next image fades in where the last one faded out.
-  const shownIdRef = useRef(post._id);
+  // The next image fades in over the last one, along with its details. The arrows between them hold still.
+  const shownKeyRef = useRef(openKey);
   useLayoutEffect(() => {
-    if (shownIdRef.current === post._id) return;
-    shownIdRef.current = post._id;
-    [viewRef, infoRef].forEach((ref) => { ref.current.scrollTop = 0; });
-    [imageRef, upNextRef].forEach((ref) => animate(ref.current, FADE, { duration: 200 }));
-  }, [post._id]);
+    if (shownKeyRef.current === openKey) return;
+    shownKeyRef.current = openKey;
+    infoRef.current.scrollTop = 0;
+    viewRef.current.scrollTo?.({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+    const [fade] = [imageRef, creditRef, bodyRef].map((ref) => animate(ref.current, FADE_IN, { duration: 320 }));
+    Promise.resolve(fade?.finished).then(
+      () => setLayers((current) => current.slice(current.findIndex((layer) => layer.key === openKey))),
+      () => {},
+    );
+  }, [openKey]);
 
   // Skip an image that won't load, and give up once none of them do.
   const handleImageError = () => {
     failedRef.current.add(post._id);
     if (failedRef.current.size >= posts.length) onClose();
-    else setIndex((current) => (current + directionRef.current + posts.length) % posts.length);
+    else setLayers((current) => [
+      ...current.slice(0, -1),
+      { key: openKey + 1, index: (index + directionRef.current + posts.length) % posts.length },
+    ]);
   };
 
   useEffect(() => {
@@ -161,7 +199,7 @@ const ImageViewer = ({ posts, startId, onClose }) => {
       if (!event.target.closest?.('header')) return;
       busyRef.current = true;
       unlockScroll();
-      const fades = [rootRef, veilRef].map((ref) => animate(ref.current, [...FADE].reverse(), { duration: 200 }));
+      const fades = [rootRef, veilRef].map((ref) => animate(ref.current, FADE_OUT, { duration: 200 }));
       await Promise.allSettled(fades.map((fade) => fade?.finished));
       onClose();
     };
@@ -208,66 +246,80 @@ const ImageViewer = ({ posts, startId, onClose }) => {
       <div ref={veilRef} className="viewer-veil" />
       <div ref={rootRef} role="dialog" aria-label="Full-size image" className="viewer">
         <div ref={viewRef} className="viewer-layout guide-scroll" onClick={closeOnBackdrop}>
-          <img
-            key={post._id}
-            ref={imageRef}
-            className="viewer-image"
-            src={optimizedImageUrl(post.photo)}
-            srcSet={responsiveSrcSet(post.photo)}
-            sizes={SIZES}
-            alt={post.prompt}
-            // The card's own copy shows until the larger one arrives.
-            style={{ backgroundImage: `url("${cardImage(post._id)?.querySelector('img')?.currentSrc || placeholderImageUrl(post.photo)}")` }}
-            onError={handleImageError}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-          />
-          <div ref={infoRef} data-viewer-fade className="viewer-info guide-scroll">
-            <div className="viewer-credit">
-              <p className="font-semibold text-[15px]">{post.name}</p>
-              {model && <p className="text-[13px] text-[#b9bfd0] whitespace-nowrap">{model.label}</p>}
-            </div>
-            <p
-              key={post._id}
-              tabIndex={0}
-              className={`viewer-prompt guide-scroll ${looksLikeJson(post.prompt) ? 'font-mono! text-xs' : 'text-[15px]'}`}
-            >
-              {formatPrompt(post.prompt)}
-            </p>
-            {upNext.length > 0 && (
-              <div ref={upNextRef} className="viewer-up-next">
-                <p className="mb-2 text-[13px] text-[#b9bfd0]">Up next</p>
-                <div className="viewer-up-next-images">
-                  {/* Keyed by position, so the button that was pressed keeps the keyboard focus. */}
-                  {upNext.map((next, i) => (
-                    <button key={i} type="button" aria-label={`Up next: ${next.prompt}`} onClick={() => step(i + 1)}>
-                      <img
-                        key={next._id}
-                        src={optimizedImageUrl(next.photo, 640)}
-                        srcSet={responsiveSrcSet(next.photo)}
-                        sizes="(max-width: 899px) 100vw, 292px"
-                        alt=""
-                        loading="lazy"
-                        onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }}
-                      />
-                    </button>
-                  ))}
-                </div>
+          {layers.map((layer) => {
+            const { _id, photo, prompt } = posts[layer.index];
+            const open = layer.key === openKey;
+            return (
+              <img
+                key={layer.key}
+                ref={open ? imageRef : null}
+                className="viewer-image"
+                src={optimizedImageUrl(photo)}
+                srcSet={responsiveSrcSet(photo)}
+                sizes={SIZES}
+                alt={open ? prompt : ''}
+                decoding="sync"
+                // The card's own copy shows until the larger one arrives.
+                style={{ backgroundImage: `url("${cardImage(_id)?.querySelector('img')?.currentSrc || placeholderImageUrl(photo)}")` }}
+                onError={open ? handleImageError : undefined}
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
+              />
+            );
+          })}
+          <div ref={infoRef} className="viewer-info guide-scroll">
+            <div className="viewer-top">
+              <div ref={creditRef} className="viewer-credit">
+                <p className="viewer-name">{post.name}</p>
+                {model && (
+                  <p className="viewer-model">
+                    <img src={model.iconLogo} alt="" style={{ width: `${brandIconSize(model)}px` }} />
+                    <span>{model.label}</span>
+                  </p>
+                )}
               </div>
-            )}
+              <div className="viewer-controls">
+                {posts.length > 1 && (
+                  <>
+                    <IconButton label="Previous image" path="M15 5l-7 7 7 7" onClick={() => step(-1)} />
+                    <IconButton label="Next image" path="M9 5l7 7-7 7" onClick={() => step(1)} />
+                  </>
+                )}
+                <IconButton ref={closeButtonRef} label="Close" path="M5 5l14 14M19 5L5 19" className="viewer-close" onClick={close} />
+              </div>
+            </div>
+            <div ref={bodyRef} className="viewer-body">
+              <p className={`viewer-prompt ${looksLikeJson(post.prompt) ? 'font-mono! text-xs' : 'text-[15px]'}`}>
+                {formatPrompt(post.prompt)}
+              </p>
+              {upNext.length > 0 && (
+                <div>
+                  <p className="mb-2 text-[13px] text-[#b9bfd0]">Up next</p>
+                  <div className="viewer-up-next-images">
+                    {/* Keyed by position, so the button that was pressed keeps the keyboard focus. */}
+                    {upNext.map((next, i) => (
+                      <button key={i} type="button" aria-label={`Up next: ${next.prompt}`} onClick={() => step(i + 1)}>
+                        <img
+                          key={next._id}
+                          src={optimizedImageUrl(next.photo, 640)}
+                          srcSet={responsiveSrcSet(next.photo)}
+                          sizes="(max-width: 899px) 100vw, 292px"
+                          alt=""
+                          loading="lazy"
+                          onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
             <div className="viewer-actions">
               <button type="button" className="viewer-button" onClick={() => copyPrompt(post.prompt)}>Copy prompt</button>
               <button type="button" className="viewer-button" onClick={() => downloadImage(post._id, post.photo)}>Download image</button>
             </div>
           </div>
-          {posts.length > 1 && (
-            <>
-              <IconButton label="Previous image" path="M15 5l-7 7 7 7" className="viewer-previous" onClick={() => step(-1)} />
-              <IconButton label="Next image" path="M9 5l7 7-7 7" className="viewer-next" onClick={() => step(1)} />
-            </>
-          )}
         </div>
-        <IconButton ref={closeButtonRef} label="Close" path="M5 5l14 14M19 5L5 19" className="viewer-close" onClick={close} />
       </div>
     </>
   );

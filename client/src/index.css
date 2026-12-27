@@ -244,13 +244,14 @@ html.viewer-open {
     --image: min(100vw, 62dvh);
     position: relative;
     display: grid;
-    grid-template-rows: auto 1fr;
+    grid-template: auto 1fr / minmax(0, 1fr);
     height: 100%;
     overflow: hidden auto;
     overscroll-behavior: contain;
 }
 
 .viewer-image {
+    grid-area: 1 / 1;
     width: min(100%, var(--image));
     aspect-ratio: 1;
     justify-self: center;
@@ -260,25 +261,121 @@ html.viewer-open {
 }
 
 .viewer-info {
+    grid-area: 2 / 1;
     display: flex;
     flex-direction: column;
     justify-self: center;
     width: min(100%, var(--image) + 32px);
-    padding: 16px 16px 0;
+    padding-inline: 16px;
+}
+
+/* The name, model and arrows stay at the top, and the buttons at the bottom, while the rest scrolls between them. */
+.viewer-top,
+.viewer-actions {
+    position: sticky;
+    z-index: 1;
+    background: #10131f;
+}
+
+.viewer-top {
+    top: 0;
+    padding-top: 16px;
+}
+
+.viewer-top::after,
+.viewer-actions::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+}
+
+.viewer-top::after {
+    top: 100%;
+    height: 12px;
+    background: linear-gradient(#10131f, rgb(16 19 31 / 0));
+}
+
+.viewer-actions::before {
+    bottom: 100%;
+    height: 20px;
+    background: linear-gradient(rgb(16 19 31 / 0), #10131f);
 }
 
 .viewer-credit {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
+    align-items: center;
     gap: 12px;
+    line-height: 24px;
+}
+
+.viewer-name {
+    flex: none;
+    max-width: calc(100% - 32px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* One line tall, so a model name that doesn't fit beside the username wraps out of sight and leaves its logo. */
+.viewer-model {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    column-gap: 7px;
+    height: 24px;
+    overflow: hidden;
+    font-size: 13px;
+    white-space: nowrap;
+    color: #b9bfd0;
+}
+
+.viewer-model > img {
+    height: 24px;
+    object-fit: contain;
+}
+
+/* The margins line the drawn arrow and X up with the text above, not their larger tap areas. */
+.viewer-controls {
+    display: flex;
+    margin: 4px -15px 0 -18px;
+}
+
+.viewer-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: #b9bfd0;
+    transition: color 0.15s;
+}
+
+.viewer-icon:focus-visible {
+    border-radius: 6px;
+    outline-offset: -5px;
+}
+
+@media (hover: hover) {
+    .viewer-icon:hover {
+        color: #fff;
+    }
+}
+
+.viewer-close {
+    margin-left: auto;
+}
+
+.viewer-body {
+    padding: 12px 0 20px;
 }
 
 .viewer-prompt {
-    flex: none;
-    max-height: 200px;
-    margin: 12px 0 24px;
-    overflow-y: auto;
+    margin-bottom: 24px;
     line-height: 1.55;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -306,15 +403,12 @@ html.viewer-open {
     object-fit: cover;
 }
 
-/* Stays at the bottom while the images scroll behind it. */
 .viewer-actions {
-    position: sticky;
     bottom: 0;
     display: flex;
     gap: 8px;
     margin-top: auto;
-    padding: 16px 0 max(16px, env(safe-area-inset-bottom));
-    background: #10131f;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 
 .viewer-actions > button {
@@ -342,55 +436,30 @@ html.viewer-open {
     }
 }
 
-.viewer-icon {
-    position: absolute;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-}
-
-.viewer-close {
-    top: 12px;
-    right: 12px;
-}
-
-.viewer-previous,
-.viewer-next {
-    top: calc(var(--image) / 2 - 22px);
-}
-
-.viewer-previous {
-    left: 12px;
-}
-
-.viewer-next {
-    right: 12px;
-}
-
 /* Wide screens, and phones on their side: the prompt sits beside the image, and the two read as one card. Only the
    prompt's side scrolls. */
 @media (min-width: 900px), (orientation: landscape) and (max-height: 500px) {
     .viewer-layout {
-        --room: 540px;
-        --size: min(100dvh - var(--viewer-top) - clamp(24px, 7dvh, 64px), 100vw - var(--room));
-        grid-template: var(--size) / var(--size) minmax(0, 340px);
+        --info: 340px;
+        --left: max(20px, env(safe-area-inset-left));
+        --right: max(20px, env(safe-area-inset-right));
+        --size: min(100dvh - var(--viewer-top) - clamp(24px, 7dvh, 64px), 100vw - var(--info) - var(--left) - var(--right));
+        grid-template: var(--size) / var(--size) var(--info);
         place-content: center;
         overflow: visible;
-        padding-inline: calc(max(20px, env(safe-area-inset-left)) + 52px) calc(max(20px, env(safe-area-inset-right)) + 52px);
+        padding-inline: var(--left) var(--right);
     }
 
     .viewer-layout::before {
         content: '';
         grid-area: 1 / 1 / 2 / 3;
-        z-index: 1;
+        z-index: 2;
         border: 1px solid rgb(255 255 255 / 0.16);
         border-radius: 12px;
         pointer-events: none;
     }
 
     .viewer-image {
-        grid-area: 1 / 1;
         width: 100%;
         border-radius: 12px 0 0 12px;
     }
@@ -399,15 +468,19 @@ html.viewer-open {
         grid-area: 1 / 2;
         width: auto;
         justify-self: stretch;
-        padding: 24px 24px 0;
+        padding-inline: 24px 0;
         border-radius: 0 12px 12px 0;
-        overflow-y: auto;
+        overflow: hidden auto;
         overscroll-behavior: contain;
     }
 
-    .viewer-credit {
-        flex-direction: column;
-        gap: 4px;
+    /* A fixed width, so a visible scrollbar sits in the right margin instead of pushing everything over. */
+    .viewer-info > * {
+        width: calc(var(--info) - 48px);
+    }
+
+    .viewer-top {
+        padding-top: 20px;
     }
 
     .viewer-actions {
@@ -417,23 +490,6 @@ html.viewer-open {
 
     .viewer-actions > button {
         flex: none;
-    }
-
-    .viewer-close {
-        right: max(20px, env(safe-area-inset-right));
-    }
-
-    .viewer-previous,
-    .viewer-next {
-        top: calc(50% - 22px);
-    }
-
-    .viewer-previous {
-        left: max(20px, env(safe-area-inset-left));
-    }
-
-    .viewer-next {
-        right: max(20px, env(safe-area-inset-right));
     }
 }
 
@@ -450,22 +506,17 @@ html.viewer-open {
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
-    .viewer-layout {
-        --room: 400px;
+    .viewer-top {
+        padding-top: 10px;
     }
 
-    .viewer-info {
-        padding: 14px 12px 0;
-    }
-
-    .viewer-prompt {
-        max-height: 120px;
-        margin: 8px 0 16px;
+    .viewer-controls {
+        margin-top: 0;
     }
 
     .viewer-actions {
         flex-direction: row;
-        padding: 10px 0 12px;
+        padding-bottom: 12px;
     }
 
     .viewer-actions > button {

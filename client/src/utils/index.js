@@ -3,6 +3,10 @@ import { surpriseMePrompts } from "../constants";
 
 export const looksLikeJson = (s) => /^\s*[{[]/.test(s);
 
+// Scales each logo by the same factor as its StatCard size, so the three brand marks stay balanced.
+export const brandIconBase = (statIconClass = 'w-12') => Number(statIconClass.match(/w-(\d+)/)?.[1] || 12) * 1.4;
+export const brandIconSize = (model) => brandIconBase(model.statIconClass) * (model.chipScale ?? model.iconScale ?? 1);
+
 export async function copyPrompt(prompt) {
     try {
         await navigator.clipboard.writeText(prompt);
