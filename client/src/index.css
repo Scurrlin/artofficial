@@ -10,7 +10,7 @@
 @custom-variant short (@media (max-height: 780px));
 
 /* Tailwind v4 wraps hover: in @media (hover: hover), which drops it on touch screens. Restore v3's plain
-   :hover so a tap on a card still shows its name, copy and download bar on iPhone. */
+   :hover so a tap on an "Image not found" card still shows its name on iPhone. */
 @custom-variant hover (&:hover);
 
 /* Keep Tailwind v3 defaults: gray-200 borders and pointer cursors on buttons. */
@@ -214,6 +214,209 @@ textarea:-webkit-autofill {
   white-space: pre-wrap !important;
   word-break: break-word !important;
   overflow-wrap: break-word !important;
+}
+
+/* Full-size image view. It starts under the site header (--viewer-top, set in ImageViewer.jsx), which stays usable. */
+html.viewer-open {
+    overflow: hidden;
+}
+
+.viewer {
+    position: fixed;
+    inset: var(--viewer-top) 0 0;
+    z-index: 40;
+    color: #fff;
+}
+
+/* Part of the page rather than fixed: iOS 26 Safari cuts fixed elements off at its bottom toolbar but draws the
+   page behind it, so a fixed backdrop would leave the feed showing there. */
+.viewer-veil {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 100lvh;
+    z-index: 39;
+    background: #10131f;
+}
+
+.viewer-layout {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100%;
+}
+
+.viewer-image {
+    width: min(100vw, 52dvh);
+    aspect-ratio: 1;
+    justify-self: center;
+    object-fit: cover;
+    background-size: cover;
+    transform-origin: 0 0;
+}
+
+.viewer-info {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+}
+
+.viewer-credit {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.viewer-prompt {
+    flex: 1;
+    min-height: 0;
+    margin: 12px 0 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.viewer-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.viewer-actions > button {
+    flex: 1;
+    min-height: 44px;
+    white-space: nowrap;
+}
+
+/* The site's own button, flipped to white for the dark background. */
+.viewer-button {
+    border-radius: 6px;
+    background: #fff;
+    color: #10131f;
+    font-weight: 500;
+    transition: background-color 0.15s;
+}
+
+.viewer-button:focus-visible {
+    outline-offset: -5px;
+}
+
+@media (hover: hover) {
+    .viewer-button:hover {
+        background: #cfd0d2;
+    }
+}
+
+.viewer-icon {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+}
+
+.viewer-close {
+    top: 12px;
+    right: 12px;
+}
+
+.viewer-previous,
+.viewer-next {
+    top: calc(min(50vw, 26dvh) - 22px);
+}
+
+.viewer-previous {
+    left: 12px;
+}
+
+.viewer-next {
+    right: 12px;
+}
+
+/* Wide screens, and phones on their side: the prompt sits beside the image, and the two read as one card. */
+@media (min-width: 900px), (orientation: landscape) and (max-height: 500px) {
+    .viewer-layout {
+        --room: 540px;
+        --size: min(100dvh - var(--viewer-top) - clamp(24px, 7dvh, 64px), 100vw - var(--room));
+        grid-template: var(--size) / var(--size) minmax(0, 340px);
+        place-content: center;
+        padding-inline: calc(max(20px, env(safe-area-inset-left)) + 52px) calc(max(20px, env(safe-area-inset-right)) + 52px);
+    }
+
+    .viewer-layout::before {
+        content: '';
+        grid-area: 1 / 1 / 2 / 3;
+        z-index: 1;
+        border: 1px solid rgb(255 255 255 / 0.16);
+        border-radius: 12px;
+        pointer-events: none;
+    }
+
+    .viewer-image {
+        grid-area: 1 / 1;
+        width: 100%;
+        border-radius: 12px 0 0 12px;
+    }
+
+    .viewer-info {
+        grid-area: 1 / 2;
+        padding: 24px;
+    }
+
+    .viewer-credit {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .viewer-actions {
+        flex-direction: column;
+    }
+
+    .viewer-actions > button {
+        flex: none;
+    }
+
+    .viewer-close {
+        right: max(20px, env(safe-area-inset-right));
+    }
+
+    .viewer-previous,
+    .viewer-next {
+        top: calc(50% - 22px);
+    }
+
+    .viewer-previous {
+        left: max(20px, env(safe-area-inset-left));
+    }
+
+    .viewer-next {
+        right: max(20px, env(safe-area-inset-right));
+    }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    .viewer-layout {
+        --room: 400px;
+    }
+
+    .viewer-info {
+        padding: 14px 12px;
+    }
+
+    .viewer-prompt {
+        margin: 8px 0 10px;
+    }
+
+    .viewer-actions {
+        flex-direction: row;
+    }
+
+    .viewer-actions > button {
+        flex: 1 1 auto;
+        font-size: 14px;
+    }
 }
 
 .guide-scroll {

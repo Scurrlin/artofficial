@@ -1,4 +1,16 @@
+import toast from "react-hot-toast";
 import { surpriseMePrompts } from "../constants";
+
+export const looksLikeJson = (s) => /^\s*[{[]/.test(s);
+
+export async function copyPrompt(prompt) {
+    try {
+        await navigator.clipboard.writeText(prompt);
+        toast.success('Prompt copied to clipboard');
+    } catch {
+        toast.error('Failed to copy prompt');
+    }
+}
 
 export function getRandomPrompt(prompt) {
     const available = surpriseMePrompts.filter((p) => p !== prompt);

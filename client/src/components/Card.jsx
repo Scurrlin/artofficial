@@ -1,14 +1,11 @@
-import React, { useState } from 'react';
+import React, { memo, useState } from 'react';
 import { LazyLoadImage } from 'react-lazy-load-image-component';
 import 'react-lazy-load-image-component/src/effects/blur.css';
-import toast from 'react-hot-toast';
 
-import { downloadImage, optimizedImageUrl, placeholderImageUrl, responsiveSrcSet, CARD_SIZES } from '../utils';
+import { copyPrompt, downloadImage, looksLikeJson, optimizedImageUrl, placeholderImageUrl, responsiveSrcSet, CARD_SIZES } from '../utils';
 import { IMAGE_MODELS, DEFAULT_MODEL_ID } from '../constants';
 
-const looksLikeJson = (s) => /^\s*[{[]/.test(s);
-
-const Card = ({ _id, name, prompt, photo, priority, modelId }) => {
+const Card = ({ _id, name, prompt, photo, priority, modelId, onOpen }) => {
   const isJson = looksLikeJson(prompt);
   const [imgFailed, setImgFailed] = useState(false);
   const showFallback = !photo || imgFailed;
@@ -18,18 +15,9 @@ const Card = ({ _id, name, prompt, photo, priority, modelId }) => {
     || IMAGE_MODELS[0];
   const fallbackIconLogo = fallbackModel.iconLogo;
 
-  const copyPrompt = async () => {
-    try {
-      await navigator.clipboard.writeText(prompt);
-      toast.success('Prompt copied to clipboard');
-    } catch {
-      toast.error('Failed to copy prompt');
-    }
-  };
-
   return (
     <div className={`rounded-xl flex flex-col shadow-lg hover:shadow-xl card overflow-hidden ${showFallback ? '' : 'bg-[#10131f]'}`}>
-      <div className={`group relative aspect-square overflow-hidden ${showFallback ? '' : 'bg-[#10131f]'}`}>
+      <div data-post-image={_id} className={`group relative aspect-square overflow-hidden ${showFallback ? '' : 'bg-[#10131f]'}`}>
         {showFallback ? (
           <>
             <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-white/70 backdrop-blur-md border border-white/30">
@@ -108,12 +96,20 @@ const Card = ({ _id, name, prompt, photo, priority, modelId }) => {
                 onError={() => setImgFailed(true)}
               />
             )}
-            <div className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 flex transition-opacity absolute top-0 left-0 right-0 bg-[#10131f] m-2 p-3 rounded-md justify-between items-center gap-2">
+            <button
+              type="button"
+              data-open-image
+              onClick={() => onOpen(_id)}
+              className="absolute inset-0 text-white focus-visible:-outline-offset-5"
+              aria-label={`View full size: ${prompt}`}
+            />
+            {/* Touch screens open the full-size view instead, which has the same name, copy and download. */}
+            <div className="[@media(hover:none)]:hidden opacity-0 group-hover:opacity-100 [html:not([data-pointer])_&]:group-focus-within:opacity-100 flex transition-opacity absolute top-0 left-0 right-0 bg-[#10131f] m-2 p-3 rounded-md justify-between items-center gap-2">
               <p className="text-white text-[13px] truncate">{name}</p>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={copyPrompt}
+                  onClick={() => copyPrompt(prompt)}
                   className="bg-transparent border-none text-white rounded-[4px] cursor-pointer"
                   title="Copy prompt"
                 >
@@ -142,4 +138,4 @@ const Card = ({ _id, name, prompt, photo, priority, modelId }) => {
   );
 };
 
-export default Card;
+export default memo(Card);

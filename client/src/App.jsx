@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import { IMAGE_MODELS, DEFAULT_MODEL_ID } from './constants';
 import Home from './pages/Home';
 import CreatePost from './pages/CreatePost';
+import NotFound from './pages/NotFound';
 import ErrorBoundary from './components/ErrorBoundary';
 
 const ScrollToTop = () => {
@@ -119,6 +120,7 @@ const App = () => {
             <Routes>
               <Route path="/" element={<Home stats={stats} selectedModel={selectedModel} onRefreshStats={fetchStats} />} />
               <Route path="/create-post" element={<CreatePost onBusyChange={setBusy} selectedModel={selectedModel} onModelChange={setSelectedModel} />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </ErrorBoundary>
         </main>

@@ -35,6 +35,14 @@ describe('Card', () => {
     expect(screen.getByText('Alice')).toBeInTheDocument();
   });
 
+  it('opens the full-size view when the image is clicked', () => {
+    const onOpen = vi.fn();
+    render(<Card {...defaultProps} onOpen={onOpen} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /view full size/i }));
+    expect(onOpen).toHaveBeenCalledWith('abc123');
+  });
+
   it('renders branded fallback with "Image not found" text when photo is missing', () => {
     render(<Card {...defaultProps} photo="" />);
 
