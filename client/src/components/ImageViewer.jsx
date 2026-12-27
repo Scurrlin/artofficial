@@ -265,7 +265,7 @@ const ImageViewer = ({ posts, startId, onClose }) => {
                 alt={open ? prompt : ''}
                 decoding="sync"
                 // The card's own copy shows until the larger one arrives.
-                style={{ backgroundImage: `url("${cardImage(_id)?.querySelector('img')?.currentSrc || placeholderImageUrl(photo)}")` }}
+                style={{ backgroundImage: `url("${cardImage(_id)?.querySelector('img:not(button img)')?.currentSrc || placeholderImageUrl(photo)}")` }}
                 onError={open ? handleImageError : undefined}
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
