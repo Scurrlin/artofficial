@@ -57,6 +57,18 @@ describe('ImageViewer', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('opens an image from the ones up next', async () => {
+    const third = { _id: '3', name: 'Cleo', prompt: 'A red kite', photo: 'https://example.com/three.jpg', modelId: 'flux-2' };
+    await setup({ posts: [...posts, third] });
+    expect(screen.getAllByRole('button', { name: /^Up next/ })).toHaveLength(2);
+    const kite = screen.getByRole('button', { name: 'Up next: A red kite' });
+    kite.focus();
+    fireEvent.click(kite);
+    expect(await screen.findByText('Cleo')).toBeInTheDocument();
+    expect(kite).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Up next: A sunset over mountains' })).toBeInTheDocument();
+  });
+
   it('hides the arrows for a single image', async () => {
     await setup({ posts: [posts[0]] });
     expect(screen.queryByRole('button', { name: 'Next image' })).not.toBeInTheDocument();

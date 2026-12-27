@@ -12,7 +12,7 @@ export const IMAGE_MODELS = [
   },
   {
     id: 'gpt-image-1.5',
-    label: 'Gpt Image 1.5',
+    label: 'GPT Image 1.5',
     generatable: false,
     iconLogo: '/brand-logos/openAI.svg',
     statIconClass: 'w-8 h-8',
@@ -43,7 +43,7 @@ export const IMAGE_MODELS = [
   },
   {
     id: 'gpt-image-2.6-sunburst',
-    label: 'Gpt Image 2.6 Sunburst',
+    label: 'GPT Image 2.6 Sunburst',
     bestFor: 'Production ready visuals with granular editing',
     strengths: ['High fidelity photorealism', 'Reliable text rendering', 'Multi-image compositing'],
     promptTip: 'Choose what to change and what to keep between drafts to prevent iterative drift',

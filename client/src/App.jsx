@@ -84,7 +84,7 @@ const App = () => {
         }}
       />
       <div className="min-h-screen">
-        <header className="sticky top-0 z-50 shadow-md w-full flex justify-between items-center bg-white/70 backdrop-blur-md sm:px-8 px-4 py-4 border-b border-white/30">
+        <header className="sticky top-0 z-50 shadow-md w-full flex justify-between items-center bg-white/70 backdrop-blur-md sm:px-8 px-4 py-4 border-b border-white/30 pr-[calc(1rem+var(--scrollbar,0px))] sm:pr-[calc(2rem+var(--scrollbar,0px))]">
           {busy && (
             <div className="absolute inset-0 z-10 cursor-not-allowed" />
           )}
@@ -115,7 +115,7 @@ const App = () => {
           </div>
         </header>
 
-        <main className="sm:p-8 px-4 py-8 w-full min-h-[calc(100vh-73px)]">
+        <main className="sm:p-8 px-4 py-8 w-full min-h-[calc(100vh-73px)] pr-[calc(1rem+var(--scrollbar,0px))] sm:pr-[calc(2rem+var(--scrollbar,0px))]">
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<Home stats={stats} selectedModel={selectedModel} onRefreshStats={fetchStats} />} />
