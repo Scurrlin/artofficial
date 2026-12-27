@@ -38,13 +38,15 @@ const EmptyFeed = ({ modelId, title }) => {
   const model = IMAGE_MODELS.find((m) => m.id === modelId);
   return (
     <div className="pt-2 flex flex-col items-center gap-4">
-      <LogoTile
-        iconLogo={model?.iconLogo || SITE_LOGO}
-        scale={model?.placeholderScale}
-        // Phones stay small, including sideways ones, which are wide enough for md but under 500px tall.
-        className="w-40 h-40 md:[@media(min-height:500px)]:w-80 md:[@media(min-height:500px)]:h-80 rounded-xl"
-        aria-hidden="true"
-      />
+      {/* Same box as the image preview on the Create page, so the two match at every screen size. */}
+      <div className="relative aspect-square w-full lg:w-[calc(50%-1rem)] max-w-[509px] short:max-w-sm rounded-xl border border-[#10131f]/30 overflow-hidden">
+        <LogoTile
+          iconLogo={model?.iconLogo || SITE_LOGO}
+          scale={model?.placeholderScale}
+          className="absolute inset-0"
+          aria-hidden="true"
+        />
+      </div>
       <h2 className="font-medium text-[#10131f] text-xl">{title}</h2>
     </div>
   );
