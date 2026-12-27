@@ -8,7 +8,8 @@ const SIZES = `${STACKED}, 90vh`;
 const GLIDE = 'cubic-bezier(0.4, 0, 0.1, 1)';
 const FADE_IN = [{ opacity: 0 }, { opacity: 1 }];
 const FADE_OUT = [{ opacity: 1 }, { opacity: 0 }];
-const UP_NEXT_COUNT = 3;
+// Enough to fill the panel on a large monitor. Phones show the first three (index.css).
+const UP_NEXT_COUNT = 5;
 
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const cardImage = (id) => document.querySelector(`[data-post-image="${id}"]`);
@@ -25,11 +26,13 @@ const formatPrompt = (prompt) => {
   }
 };
 
-const IconButton = ({ label, title, path, onClick, ref }) => (
+const IconButton = ({ label, title, path, children, onClick, ref }) => (
   <button ref={ref} type="button" aria-label={label} title={title} onClick={onClick} className="viewer-icon">
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={path} />
-    </svg>
+    {children ?? (
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={path} />
+      </svg>
+    )}
   </button>
 );
 
@@ -50,7 +53,8 @@ const ImageViewer = ({ posts, startId, onClose }) => {
   const viewRef = useRef(null);
   const infoRef = useRef(null);
   const imageRef = useRef(null);
-  const creditRef = useRef(null);
+  const nameRef = useRef(null);
+  const modelRef = useRef(null);
   const bodyRef = useRef(null);
   const closeButtonRef = useRef(null);
   const busyRef = useRef(false);
@@ -154,7 +158,7 @@ const ImageViewer = ({ posts, startId, onClose }) => {
     if (busyRef.current || posts.length < 2) return;
     busyRef.current = true;
     directionRef.current = Math.sign(offset);
-    const fades = [creditRef, bodyRef].map((ref) => animate(ref.current, FADE_OUT, { duration: 110 }));
+    const fades = [nameRef, modelRef, bodyRef].map((ref) => animate(ref.current, FADE_OUT, { duration: 110 }));
     await Promise.allSettled(fades.map((fade) => fade?.finished));
     setLayers((current) => {
       const { key, index: from } = current.at(-1);
@@ -163,14 +167,14 @@ const ImageViewer = ({ posts, startId, onClose }) => {
     busyRef.current = false;
   }, [posts.length]);
 
-  // The next image fades in over the last one, along with its details. The arrows between them hold still.
+  // The next image fades in over the last one, along with its details. The buttons hold still.
   const shownKeyRef = useRef(openKey);
   useLayoutEffect(() => {
     if (shownKeyRef.current === openKey) return;
     shownKeyRef.current = openKey;
     infoRef.current.scrollTop = 0;
     viewRef.current.scrollTo?.({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
-    const [fade] = [imageRef, creditRef, bodyRef].map((ref) => animate(ref.current, FADE_IN, { duration: 320 }));
+    const [fade] = [imageRef, nameRef, modelRef, bodyRef].map((ref) => animate(ref.current, FADE_IN, { duration: 320 }));
     Promise.resolve(fade?.finished).then(
       () => setLayers((current) => current.slice(current.findIndex((layer) => layer.key === openKey))),
       () => {},
@@ -270,39 +274,34 @@ const ImageViewer = ({ posts, startId, onClose }) => {
           })}
           <div ref={infoRef} className="viewer-info guide-scroll">
             <div className="viewer-top">
-              <div ref={creditRef} className="viewer-credit">
-                <p className="viewer-name">{post.name}</p>
-                {model && (
-                  <p className="viewer-model">
-                    <img src={model.iconLogo} alt="" style={{ width: `${brandIconSize(model)}px` }} />
-                    <span>{model.label}</span>
-                  </p>
-                )}
-              </div>
+              <p ref={nameRef} className="viewer-name">{post.name}</p>
               <div className="viewer-controls">
-                <div>
-                  {posts.length > 1 && (
-                    <>
-                      <IconButton label="Previous image" path="M15 5l-7 7 7 7" onClick={() => step(-1)} />
-                      <IconButton label="Next image" path="M9 5l7 7-7 7" onClick={() => step(1)} />
-                    </>
-                  )}
-                  <IconButton ref={closeButtonRef} label="Close" path="M5 5l14 14M19 5L5 19" onClick={close} />
-                </div>
-                <div>
-                  <IconButton
-                    label="Copy prompt"
-                    title="Copy prompt"
-                    path="M10 9h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM15 9V6a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h3"
-                    onClick={() => copyPrompt(post.prompt)}
-                  />
-                  <IconButton
-                    label="Download image"
-                    title="Download image"
-                    path="M12 5v10M7.5 10.5L12 15l4.5-4.5M5 19h14"
-                    onClick={() => downloadImage(post._id, post.photo)}
-                  />
-                </div>
+                {posts.length > 1 && (
+                  <>
+                    <IconButton label="Previous image" path="M15 5l-7 7 7 7" onClick={() => step(-1)} />
+                    <IconButton label="Next image" path="M9 5l7 7-7 7" onClick={() => step(1)} />
+                  </>
+                )}
+                <IconButton ref={closeButtonRef} label="Close" path="M5 5l14 14M19 5L5 19" onClick={close} />
+              </div>
+            </div>
+            <div className="viewer-actions">
+              {model && (
+                <p ref={modelRef} className="viewer-model">
+                  <img src={model.iconLogo} alt="" style={{ width: `${brandIconSize(model)}px` }} />
+                  <span>{model.label}</span>
+                </p>
+              )}
+              <div className="viewer-controls">
+                {/* The same two icons as the cards, sized to match the drawn width of the X above them. */}
+                <IconButton label="Copy prompt" title="Copy prompt" onClick={() => copyPrompt(post.prompt)}>
+                  <img src="/copy.svg" alt="" className="h-4.5 w-4.5" />
+                </IconButton>
+                <IconButton label="Download image" title="Download image" onClick={() => downloadImage(post._id, post.photo)}>
+                  <svg viewBox="0 0 32 32" className="h-4.5 w-4.5" fill="currentColor" aria-hidden="true">
+                    <path d="M26 24v4H6v-4H4v4a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2v-4zM15 3v17.17l-4.59-4.58L9 17l7 7 7-7-1.41-1.41L17 20.17V3z" />
+                  </svg>
+                </IconButton>
               </div>
             </div>
             <div ref={bodyRef} className="viewer-body">
