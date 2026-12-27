@@ -25,8 +25,8 @@ const formatPrompt = (prompt) => {
   }
 };
 
-const IconButton = ({ label, path, onClick, ref }) => (
-  <button ref={ref} type="button" aria-label={label} onClick={onClick} className="viewer-icon">
+const IconButton = ({ label, title, path, onClick, ref }) => (
+  <button ref={ref} type="button" aria-label={label} title={title} onClick={onClick} className="viewer-icon">
     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={path} />
     </svg>
@@ -280,13 +280,29 @@ const ImageViewer = ({ posts, startId, onClose }) => {
                 )}
               </div>
               <div className="viewer-controls">
-                {posts.length > 1 && (
-                  <>
-                    <IconButton label="Previous image" path="M15 5l-7 7 7 7" onClick={() => step(-1)} />
-                    <IconButton label="Next image" path="M9 5l7 7-7 7" onClick={() => step(1)} />
-                  </>
-                )}
-                <IconButton ref={closeButtonRef} label="Close" path="M5 5l14 14M19 5L5 19" onClick={close} />
+                <div>
+                  {posts.length > 1 && (
+                    <>
+                      <IconButton label="Previous image" path="M15 5l-7 7 7 7" onClick={() => step(-1)} />
+                      <IconButton label="Next image" path="M9 5l7 7-7 7" onClick={() => step(1)} />
+                    </>
+                  )}
+                  <IconButton ref={closeButtonRef} label="Close" path="M5 5l14 14M19 5L5 19" onClick={close} />
+                </div>
+                <div>
+                  <IconButton
+                    label="Copy prompt"
+                    title="Copy prompt"
+                    path="M10 9h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM15 9V6a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h3"
+                    onClick={() => copyPrompt(post.prompt)}
+                  />
+                  <IconButton
+                    label="Download image"
+                    title="Download image"
+                    path="M12 5v10M7.5 10.5L12 15l4.5-4.5M5 19h14"
+                    onClick={() => downloadImage(post._id, post.photo)}
+                  />
+                </div>
               </div>
             </div>
             <div ref={bodyRef} className="viewer-body">
@@ -311,10 +327,6 @@ const ImageViewer = ({ posts, startId, onClose }) => {
                   ))}
                 </div>
               )}
-            </div>
-            <div className="viewer-actions">
-              <button type="button" className="viewer-button" onClick={() => copyPrompt(post.prompt)}>Copy prompt</button>
-              <button type="button" className="viewer-button" onClick={() => downloadImage(post._id, post.photo)}>Download image</button>
             </div>
           </div>
         </div>

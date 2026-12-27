@@ -270,33 +270,33 @@ html.viewer-open {
     padding-inline: var(--edge);
 }
 
-/* The name, model and arrows stay at the top, and the buttons at the bottom, while the rest scrolls between them. */
-.viewer-top,
-.viewer-actions {
+/* Two rows that stay at the top while the rest scrolls under them: the name across from the arrows, and the model
+   across from copy and download. */
+.viewer-top {
+    --row: 40px;
     position: sticky;
+    top: 0;
     z-index: 1;
+    display: flex;
+    gap: 12px;
+    padding-block: 8px;
     background: #10131f;
 }
 
-/* As tall as the arrows' tap areas, which leaves the usual 16px above the name. */
-.viewer-top {
-    top: 0;
-    display: flex;
+.viewer-credit,
+.viewer-controls {
+    display: grid;
+    grid-auto-rows: var(--row);
     align-items: center;
-    gap: 12px;
 }
 
 .viewer-credit {
     flex: 1;
     min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 12px;
     line-height: 24px;
 }
 
 .viewer-name {
-    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -304,19 +304,12 @@ html.viewer-open {
     font-weight: 600;
 }
 
-/* One line tall, so a model name that doesn't fit beside the username wraps out of sight and leaves its logo. */
 .viewer-model {
-    flex: 1;
-    min-width: 18px;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    column-gap: 7px;
-    height: 24px;
-    overflow: hidden;
+    gap: 7px;
     font-size: 13px;
     white-space: nowrap;
-    color: #b9bfd0;
 }
 
 .viewer-model > img {
@@ -324,19 +317,22 @@ html.viewer-open {
     object-fit: contain;
 }
 
-/* The margins line the drawn arrow and X up with their neighbours, not their larger tap areas. */
+/* The margin lines the drawn X and download icon up with the right edge, not their larger tap areas. */
 .viewer-controls {
     flex: none;
+    margin-right: -11px;
+}
+
+.viewer-controls > div {
     display: flex;
-    margin: 0 -11px 0 -14px;
+    justify-content: flex-end;
 }
 
 .viewer-icon {
     display: grid;
     place-items: center;
     width: 36px;
-    height: 44px;
-    color: #b9bfd0;
+    height: var(--row);
     transition: color 0.15s;
 }
 
@@ -347,13 +343,12 @@ html.viewer-open {
 
 @media (hover: hover) {
     .viewer-icon:hover {
-        color: #fff;
+        color: #b9bfd0;
     }
 }
 
-/* With the space inside each line of text, these leave 24px between the header, the prompt and the images. */
 .viewer-body {
-    padding: 2px 0 24px;
+    padding: 4px 0 max(24px, env(safe-area-inset-bottom));
 }
 
 .viewer-prompt {
@@ -383,47 +378,6 @@ html.viewer-open {
     width: 100%;
     height: 100%;
     object-fit: cover;
-}
-
-.viewer-actions {
-    bottom: 0;
-    display: flex;
-    gap: 8px;
-    margin-top: auto;
-    padding: 16px 0 max(16px, env(safe-area-inset-bottom));
-}
-
-/* Runs the full width of the window, or of the panel when that sits beside the image and clips it. */
-.viewer-actions::before {
-    content: '';
-    position: absolute;
-    inset: 0 calc((100% - 100vw) / 2) auto;
-    border-top: 1px solid rgb(255 255 255 / 0.16);
-}
-
-.viewer-actions > button {
-    flex: 1;
-    min-height: 44px;
-    white-space: nowrap;
-}
-
-/* The site's own button, flipped to white for the dark background. */
-.viewer-button {
-    border-radius: 6px;
-    background: #fff;
-    color: #10131f;
-    font-weight: 500;
-    transition: background-color 0.15s;
-}
-
-.viewer-button:focus-visible {
-    outline-offset: -5px;
-}
-
-@media (hover: hover) {
-    .viewer-button:hover {
-        background: #cfd0d2;
-    }
 }
 
 /* Wide screens, and phones on their side: the prompt sits beside the image, and the two read as one card. Only the
@@ -468,47 +422,6 @@ html.viewer-open {
     /* A fixed width, so a visible scrollbar sits in the right margin instead of pushing everything over. */
     .viewer-info > * {
         width: calc(var(--info) - var(--edge) * 2);
-    }
-
-    .viewer-top {
-        padding-top: 8px;
-    }
-
-    .viewer-actions {
-        flex-direction: column;
-        padding-bottom: 24px;
-    }
-
-    .viewer-actions > button {
-        flex: none;
-    }
-}
-
-/* On smaller windows the two buttons share a row, which leaves the images more height. */
-@media (orientation: landscape) and (min-width: 900px) and (max-height: 759px), (orientation: landscape) and (min-width: 900px) and (max-width: 1199px) {
-    .viewer-actions {
-        flex-direction: row;
-    }
-
-    .viewer-actions > button {
-        flex: 1 1 auto;
-        font-size: 14px;
-    }
-}
-
-@media (orientation: landscape) and (max-height: 500px) {
-    .viewer-top {
-        padding-top: 0;
-    }
-
-    .viewer-actions {
-        flex-direction: row;
-        padding-block: 12px;
-    }
-
-    .viewer-actions > button {
-        flex: 1 1 auto;
-        font-size: 14px;
     }
 }
 
