@@ -1,10 +1,11 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Card, FormField, ImageViewer, ModelFilter, StatCard } from '../components';
+import { Card, FormField, ImageViewer, LogoTile, ModelFilter, StatCard } from '../components';
 import { IMAGE_MODELS } from '../constants';
 
 const Loader = React.lazy(() => import('../components/Loader'));
 
 const PRIORITY_COUNT = 1;
+const SITE_LOGO = '/brand-logos/SC.svg';
 
 const FALLBACK_PREVIEW_TRIGGER = 'image not found';
 const FALLBACK_PREVIEW_POST = {
@@ -32,15 +33,20 @@ const filterPosts = (posts, query) => {
   });
 };
 
-const RenderCards = ({ data, title, onOpen }) => {
-  if (data?.length > 0) {
-    return data.map((post, index) => (
-      <Card key={post._id} {...post} priority={index < PRIORITY_COUNT} onOpen={onOpen} />
-    ));
-  }
-
+// The tile matches the selected filter chip: that model's logo, or the site's own for "All".
+const EmptyFeed = ({ modelId, title }) => {
+  const model = IMAGE_MODELS.find((m) => m.id === modelId);
   return (
-    <h2 className="mt-5 font-bold text-[#10131f] text-xl uppercase whitespace-nowrap">{title}</h2>
+    <div className="pt-2 flex flex-col items-center gap-4">
+      <LogoTile
+        iconLogo={model?.iconLogo || SITE_LOGO}
+        scale={model?.placeholderScale}
+        // Phones stay small, including sideways ones, which are wide enough for md but under 500px tall.
+        className="w-40 h-40 md:[@media(min-height:500px)]:w-80 md:[@media(min-height:500px)]:h-80 rounded-xl"
+        aria-hidden="true"
+      />
+      <h2 className="font-medium text-[#10131f] text-xl">{title}</h2>
+    </div>
   );
 };
 
@@ -139,6 +145,7 @@ const Home = ({ stats, selectedModel, onRefreshStats }) => {
     const query = e.target.value.toLowerCase();
     const trimmedQuery = query.trim();
     setSearchText(query);
+    if (!trimmedQuery) setSearchedResults(null);
 
     clearTimeout(searchTimeout);
 
@@ -149,9 +156,10 @@ const Home = ({ stats, selectedModel, onRefreshStats }) => {
     );
   };
 
-  const matches = searchText ? searchedResults : allPosts;
+  // Results arrive a moment after typing; until then, keep showing the feed.
+  const isSearching = Boolean(searchText && searchedResults);
+  const matches = isSearching ? searchedResults : allPosts;
   const renderData = modelFilter ? matches?.filter((post) => post.modelId === modelFilter) : matches;
-  const renderTitle = searchText ? "No Search Results Found" : "No posts found";
 
   return (
     <>
@@ -207,17 +215,21 @@ const Home = ({ stats, selectedModel, onRefreshStats }) => {
                 </div>
               </Suspense>
             )
-          ) : (
+          ) : renderData?.length > 0 ? (
             <>
-              {searchText && (
+              {isSearching && (
                 <h2 className="font-medium text-[#10131f] text-xl mb-3">
                   Showing results for "{searchText}":
                 </h2>
               )}
               <div className="grid lg:grid-cols-4 sm:grid-cols-3 xs:grid-cols-2 grid-cols-1 gap-3">
-                <RenderCards data={renderData} title={renderTitle} onOpen={setOpenId} />
+                {renderData.map((post, index) => (
+                  <Card key={post._id} {...post} priority={index < PRIORITY_COUNT} onOpen={setOpenId} />
+                ))}
               </div>
             </>
+          ) : (
+            <EmptyFeed modelId={modelFilter} title={isSearching ? 'No results found' : 'No images yet'} />
           )}
         </div>
       </section>

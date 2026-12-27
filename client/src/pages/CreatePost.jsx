@@ -2,7 +2,7 @@ import React, { Suspense, useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { getRandomPrompt } from '../utils';
-import { FormField, ModelSelector, PromptGuide } from '../components';
+import { FormField, LogoTile, ModelSelector, PromptGuide } from '../components';
 import { GUIDED_MODELS } from '../content/guides';
 import { IMAGE_MODELS } from '../constants';
 
@@ -248,21 +248,10 @@ const CreatePost = ({ onBusyChange, selectedModel, onModelChange }) => {
                     <Loader variant="light" />
                   </Suspense>
                 ) : (
-                  <div
-                    className="absolute inset-0 bg-[#10131f]"
-                    style={{
-                      transform: 'translateZ(0)',
-                      maskImage: `url('${currentModel.iconLogo}'), linear-gradient(#fff, #fff)`,
-                      maskSize: `${75 * (currentModel.placeholderScale || 1)}% ${75 * (currentModel.placeholderScale || 1)}%, 100% 100%`,
-                      maskPosition: 'center, center',
-                      maskRepeat: 'no-repeat, no-repeat',
-                      maskComposite: 'exclude',
-                      WebkitMaskImage: `url('${currentModel.iconLogo}'), linear-gradient(#fff, #fff)`,
-                      WebkitMaskSize: `${75 * (currentModel.placeholderScale || 1)}% ${75 * (currentModel.placeholderScale || 1)}%, 100% 100%`,
-                      WebkitMaskPosition: 'center, center',
-                      WebkitMaskRepeat: 'no-repeat, no-repeat',
-                      WebkitMaskComposite: 'xor',
-                    }}
+                  <LogoTile
+                    iconLogo={currentModel.iconLogo}
+                    scale={currentModel.placeholderScale}
+                    className="absolute inset-0"
                   />
                 )}
               </div>

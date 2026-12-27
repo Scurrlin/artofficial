@@ -22,7 +22,10 @@ vi.mock('../../components', () => ({
     </div>
   ),
   ImageViewer: () => null,
-  ModelFilter: () => null,
+  LogoTile: ({ iconLogo }) => <div data-testid="logo-tile" data-logo={iconLogo} />,
+  ModelFilter: ({ onChange }) => (
+    <button type="button" onClick={() => onChange('flux-3.1')}>FLUX 3.1</button>
+  ),
   StatCard: ({ onRefresh, refreshing }) => (
     <button
       type="button"
@@ -71,7 +74,36 @@ describe('Home', () => {
 
     render(<Home stats={null} />);
 
-    expect(await screen.findByText(/no posts found/i)).toBeInTheDocument();
+    expect(await screen.findByText('No images yet')).toBeInTheDocument();
+    expect(screen.getByTestId('logo-tile')).toHaveAttribute('data-logo', '/brand-logos/SC.svg');
+  });
+
+  it("shows the selected model's logo when that model has no posts", async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve({ data: mockPosts }),
+    });
+
+    render(<Home stats={null} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'FLUX 3.1' }));
+
+    expect(screen.getByText('No images yet')).toBeInTheDocument();
+    expect(screen.getByTestId('logo-tile')).toHaveAttribute('data-logo', '/brand-logos/black-forest-labs.svg');
+  });
+
+  it('keeps the feed up until search results are in', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve({ data: mockPosts }),
+    });
+
+    render(<Home stats={null} />);
+    await screen.findAllByTestId('card');
+    fireEvent.change(screen.getByLabelText('Search posts'), { target: { value: 'zzz' } });
+
+    expect(screen.getAllByTestId('card')).toHaveLength(2);
+    expect(await screen.findByText('No results found')).toBeInTheDocument();
+    expect(screen.queryByText(/showing results for/i)).not.toBeInTheDocument();
   });
 
   it('does not crash on malformed post data', async () => {
