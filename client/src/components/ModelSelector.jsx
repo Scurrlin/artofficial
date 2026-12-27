@@ -15,7 +15,7 @@ const ModelSelector = ({ selectedModel, onChange, disabled }) => {
         <div className="rounded-xl bg-[#10131f] p-5 text-white flex-1 min-w-0">
           <div className="flex items-center gap-3 mb-3">
             <img src={activeModel.iconLogo} alt="" className="w-8 h-8 scale-(--s) lg:scale-(--s-lg)" style={scaleVars(activeModel)} />
-            <h3 className="text-lg font-bold">{activeModel.label}</h3>
+            <h3 className="text-base xs:text-lg font-bold">{activeModel.label}</h3>
           </div>
           <p className="text-sm text-white/80">
             <span className="font-semibold text-white">Best for:</span> {activeModel.bestFor}
