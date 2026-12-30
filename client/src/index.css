@@ -88,6 +88,13 @@ body::before {
     opacity: 1;
 }
 
+/* Closing an image, the dark background waits 0.1s for the details to clear (ImageViewer.jsx), so the header does too. */
+@media (prefers-reduced-motion: no-preference) {
+    .viewer-open:not(.header-solid) .site-header::before {
+        transition-delay: 0.1s;
+    }
+}
+
 /* Stop the gradient one screen before the end of a prompt guide (the only <article>), where the guide already
    covers it. Otherwise it shows below the guide when iOS Safari is pulled past the end of the page. Only iOS
    supports -webkit-touch-callout, so other browsers skip this. */
