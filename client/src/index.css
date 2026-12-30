@@ -60,10 +60,6 @@
     font-family: 'Inter', sans-serif;
 }
 
-:root {
-    --site-gradient: linear-gradient(to bottom right, #6dadeb, #b98ae0, #f09898, #e8a878 90%);
-}
-
 body {
     min-height: 100dvh;
 }
@@ -73,15 +69,23 @@ body::before {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: var(--site-gradient);
+    background: linear-gradient(to bottom right, #6dadeb, #b98ae0, #f09898, #e8a878 90%);
 }
 
-/* The top of the page's gradient, drawn at full-screen size under 70% white. It's solid, so nothing scrolling
-   underneath (or held there while an image is open) shows through. */
-.site-header {
-    background:
-        linear-gradient(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.7)),
-        var(--site-gradient) 0 0 / 100% 100vh no-repeat;
+/* The header is see-through until an image is open (ImageViewer.jsx) or a prompt guide is under it (CreatePost.jsx),
+   when this layer fades in to make it solid. The extra 1px covers the header's bottom border. */
+.site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -1px;
+    z-index: -1;
+    background: #fff;
+    opacity: 0;
+    transition: opacity 0.34s ease;
+}
+
+.header-solid .site-header::before {
+    opacity: 1;
 }
 
 /* Stop the gradient one screen before the end of a prompt guide (the only <article>), where the guide already
@@ -508,7 +512,7 @@ html.viewer-open {
 }
 
 .gradient-knockout {
-  background: var(--site-gradient);
+  background: linear-gradient(to bottom right, #6dadeb, #b98ae0, #f09898, #e8a878 90%);
   background-attachment: fixed;
   -webkit-background-clip: text;
   background-clip: text;

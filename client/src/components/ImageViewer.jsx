@@ -66,6 +66,7 @@ const ImageViewer = ({ posts, startId, onClose }) => {
   // The image grows out of its card and the details follow once it has nearly landed. Closing clears the details
   // first, then the image settles back into its card. The card is hidden meanwhile, so there's only ever one copy.
   const play = useCallback(async (id, back = false) => {
+    document.documentElement.classList.toggle('header-solid', !back);
     const image = imageRef.current;
     const card = cardImage(id);
     const from = card?.getBoundingClientRect();
@@ -114,7 +115,7 @@ const ImageViewer = ({ posts, startId, onClose }) => {
   }, []);
 
   const unlockScroll = () => {
-    document.documentElement.classList.remove('viewer-open');
+    document.documentElement.classList.remove('viewer-open', 'header-solid');
     document.documentElement.style.removeProperty('--scrollbar');
   };
 
