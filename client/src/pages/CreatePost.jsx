@@ -8,8 +8,8 @@ import { IMAGE_MODELS } from '../constants';
 
 const Loader = React.lazy(() => import('../components/Loader'));
 
-// Makes the header solid (index.css) while the guide is under it. The marker starts one header height above the
-// guide, so it reaches the top of the screen just as the guide reaches the header.
+// Makes the header solid (index.css) while the guide is under it. The marker starts one header height plus 200px
+// above the guide, so the fade is done before the guide reaches the header.
 const watchGuide = (marker) => {
   const root = document.documentElement;
   const observer = new IntersectionObserver(
@@ -277,7 +277,7 @@ const CreatePost = ({ onBusyChange, selectedModel, onModelChange }) => {
 
       {GUIDED_MODELS.has(selectedModel) && (
         <div className="relative -mx-4 sm:-mx-8 -mb-8 mt-8">
-          <div ref={watchGuide} className="pointer-events-none absolute inset-x-0 -top-[73px] bottom-0" aria-hidden="true" />
+          <div ref={watchGuide} className="pointer-events-none absolute inset-x-0 -top-[273px] bottom-0" aria-hidden="true" />
           <svg
             viewBox={`0 0 ${dripTiles * 1920} 650`}
             preserveAspectRatio="none"
