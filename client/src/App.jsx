@@ -84,7 +84,7 @@ const App = () => {
         }}
       />
       <div className="min-h-screen">
-        <header className="site-header sticky top-0 z-50 shadow-md w-full flex justify-between items-center bg-white/70 backdrop-blur-md sm:px-8 px-4 py-4 border-b border-white/30 pr-[calc(1rem+var(--scrollbar,0px))] sm:pr-[calc(2rem+var(--scrollbar,0px))]">
+        <header className="site-header sticky top-0 z-50 shadow-md w-full flex justify-between items-center sm:px-8 px-4 py-4 border-b border-white/30 pr-[calc(1rem+var(--scrollbar,0px))] sm:pr-[calc(2rem+var(--scrollbar,0px))]">
           {busy && (
             <div className="absolute inset-0 z-10 cursor-not-allowed" />
           )}
