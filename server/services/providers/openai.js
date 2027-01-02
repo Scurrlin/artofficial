@@ -1,6 +1,12 @@
 import OpenAI from 'openai';
+import { PROVIDER_TIMEOUT_MS } from '../../config/models.js';
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+// Retries are off because each one can be billed, while the daily limits count one image.
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+  timeout: PROVIDER_TIMEOUT_MS,
+  maxRetries: 0,
+});
 
 export async function generate(prompt) {
   const aiResponse = await openai.images.generate({

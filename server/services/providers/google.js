@@ -1,3 +1,5 @@
+import { PROVIDER_TIMEOUT_MS } from '../../config/models.js';
+
 const API_KEY = process.env.GOOGLE_API_KEY;
 const ENDPOINT =
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-nano-banana-3:generateContent';
@@ -5,6 +7,7 @@ const ENDPOINT =
 export async function generate(prompt) {
   const response = await fetch(ENDPOINT, {
     method: 'POST',
+    signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
     headers: {
       'Content-Type': 'application/json',
       'x-goog-api-key': API_KEY,

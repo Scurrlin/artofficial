@@ -27,3 +27,6 @@ export const MODEL_REGISTRY = {
 };
 
 export const DEFAULT_MODEL = 'gpt-image-2.6-sunburst';
+
+// How long any provider gets to return an image.
+export const PROVIDER_TIMEOUT_MS = 180_000;
