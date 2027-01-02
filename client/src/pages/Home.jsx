@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { Card, FormField, ImageViewer, LogoTile, ModelFilter, StatCard } from '../components';
 import { IMAGE_MODELS } from '../constants';
 
@@ -17,18 +17,16 @@ const FALLBACK_PREVIEW_POST = {
 };
 
 const filterPosts = (posts, query) => {
-  const trimmedQuery = query.trim();
-  if (trimmedQuery === '') return null;
-  if (trimmedQuery === FALLBACK_PREVIEW_TRIGGER) return [FALLBACK_PREVIEW_POST];
+  if (query === FALLBACK_PREVIEW_TRIGGER) return [FALLBACK_PREVIEW_POST];
 
   return (posts || []).filter((item) => {
     const modelEntry = IMAGE_MODELS.find((m) => m.id === item.modelId);
     const modelLabel = modelEntry?.label?.toLowerCase() || '';
     return (
-      (item.name || '').toLowerCase().includes(trimmedQuery) ||
-      (item.prompt || '').toLowerCase().includes(trimmedQuery) ||
-      (item.modelId || '').toLowerCase().includes(trimmedQuery) ||
-      modelLabel.includes(trimmedQuery)
+      (item.name || '').toLowerCase().includes(query) ||
+      (item.prompt || '').toLowerCase().includes(query) ||
+      (item.modelId || '').toLowerCase().includes(query) ||
+      modelLabel.includes(query)
     );
   });
 };
@@ -61,13 +59,11 @@ const Home = ({ stats, selectedModel, onRefreshStats }) => {
   const [showLoader, setShowLoader] = useState(false);
 
   const [searchText, setSearchText] = useState('');
-  const [searchedResults, setSearchedResults] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [searchTimeout, setSearchTimeout] = useState(null);
   const [modelFilter, setModelFilter] = useState(null);
   const [openId, setOpenId] = useState(null);
   const closeViewer = useCallback(() => setOpenId(null), []);
-  const searchTextRef = useRef(searchText);
-  searchTextRef.current = searchText;
 
   useEffect(() => {
     if (loading) {
@@ -106,12 +102,7 @@ const Home = ({ stats, selectedModel, onRefreshStats }) => {
       }
 
       await new Promise((resolve) => setTimeout(resolve, 0));
-      const posts = result.data;
-      setAllPosts(posts);
-
-      if (isRefresh) {
-        setSearchedResults(filterPosts(posts, searchTextRef.current));
-      }
+      setAllPosts(result.data);
     } catch (err) {
       console.error('Error fetching posts:', err.message);
     } finally {
@@ -144,20 +135,20 @@ const Home = ({ stats, selectedModel, onRefreshStats }) => {
     const query = e.target.value.toLowerCase();
     const trimmedQuery = query.trim();
     setSearchText(query);
-    if (!trimmedQuery) setSearchedResults(null);
+    if (!trimmedQuery) setSearchQuery('');
 
     clearTimeout(searchTimeout);
 
     setSearchTimeout(
       setTimeout(() => {
-        setSearchedResults(filterPosts(allPosts, trimmedQuery));
+        setSearchQuery(trimmedQuery);
       }, 500)
     );
   };
 
   // Results arrive a moment after typing; until then, keep showing the feed.
-  const isSearching = Boolean(searchText && searchedResults);
-  const matches = isSearching ? searchedResults : allPosts;
+  const isSearching = Boolean(searchText && searchQuery);
+  const matches = isSearching ? filterPosts(allPosts, searchQuery) : allPosts;
   const renderData = modelFilter ? matches?.filter((post) => post.modelId === modelFilter) : matches;
 
   return (
@@ -228,7 +219,7 @@ const Home = ({ stats, selectedModel, onRefreshStats }) => {
               </div>
             </>
           ) : (
-            <EmptyFeed modelId={modelFilter} title={isSearching ? 'No results found' : 'No images yet'} />
+            <EmptyFeed modelId={modelFilter} title={!allPosts ? "Couldn't load images" : isSearching ? 'No results found' : 'No images yet'} />
           )}
         </div>
       </section>

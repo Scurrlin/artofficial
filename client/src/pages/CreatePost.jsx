@@ -8,12 +8,15 @@ import { IMAGE_MODELS } from '../constants';
 
 const Loader = React.lazy(() => import('../components/Loader'));
 
-const CreatePost = ({ onBusyChange, selectedModel, onModelChange }) => {
+const CreatePost = ({ onBusyChange, selectedModel, onModelChange, onShared }) => {
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: '',
     prompt: '',
     photo: '',
+    // The model and prompt that made the photo, which may not be the ones on screen now
+    model: '',
+    photoPrompt: '',
   });
 
   const currentModel = IMAGE_MODELS.find((m) => m.id === selectedModel) || IMAGE_MODELS[0];
@@ -107,7 +110,7 @@ const CreatePost = ({ onBusyChange, selectedModel, onModelChange }) => {
         }
 
         const data = await response.json();
-        setForm((prev) => ({ ...prev, photo: `data:image/png;base64,${data.photo}` }));
+        setForm((prev) => ({ ...prev, photo: `data:image/png;base64,${data.photo}`, model: selectedModel, photoPrompt: form.prompt }));
         toast.success('Image generated successfully!');
       } catch (err) {
         if (err.name === 'AbortError') {
@@ -136,7 +139,7 @@ const CreatePost = ({ onBusyChange, selectedModel, onModelChange }) => {
       toast.error('Please enter your name');
       return;
     }
-    if (form.prompt && form.photo) {
+    if (form.photo) {
       setLoading(true);
       try {
         const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/v1/post`, {
@@ -144,7 +147,7 @@ const CreatePost = ({ onBusyChange, selectedModel, onModelChange }) => {
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ ...form, model: selectedModel }),
+          body: JSON.stringify({ name: form.name, prompt: form.photoPrompt, photo: form.photo, model: form.model }),
         });
 
         if (!response.ok) {
@@ -154,6 +157,7 @@ const CreatePost = ({ onBusyChange, selectedModel, onModelChange }) => {
 
         await response.json();
         toast.success('Image shared successfully!');
+        onShared?.();
         navigate('/');
       } catch (err) {
         console.error('Error sharing post:', err);
@@ -240,7 +244,7 @@ const CreatePost = ({ onBusyChange, selectedModel, onModelChange }) => {
                 {form.photo ? (
                   <img
                     src={form.photo}
-                    alt={form.prompt}
+                    alt={form.photoPrompt}
                     className="w-full h-full object-cover"
                   />
                 ) : generatingImg ? (

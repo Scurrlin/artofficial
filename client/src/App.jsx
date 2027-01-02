@@ -119,7 +119,7 @@ const App = () => {
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<Home stats={stats} selectedModel={selectedModel} onRefreshStats={fetchStats} />} />
-              <Route path="/create-post" element={<CreatePost onBusyChange={setBusy} selectedModel={selectedModel} onModelChange={setSelectedModel} />} />
+              <Route path="/create-post" element={<CreatePost onBusyChange={setBusy} selectedModel={selectedModel} onModelChange={setSelectedModel} onShared={fetchStats} />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </ErrorBoundary>

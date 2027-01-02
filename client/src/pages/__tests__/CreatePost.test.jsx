@@ -78,6 +78,38 @@ describe('CreatePost', () => {
     expect(img).toHaveAttribute('src', `data:image/png;base64,${mockBase64}`);
   });
 
+  it('shares an image with the model and prompt that made it', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ photo: 'iVBORw0KGgoAAAANSUhEUg' }),
+    });
+    const onShared = vi.fn();
+    const user = userEvent.setup();
+    const page = (selectedModel) => (
+      <MemoryRouter>
+        <CreatePost selectedModel={selectedModel} onShared={onShared} />
+      </MemoryRouter>
+    );
+
+    const { rerender } = render(page('flux-3.1'));
+    await fillName(user);
+    await user.type(screen.getByPlaceholderText(/enter your prompt/i), 'A neon phoenix');
+    await user.click(screen.getByRole('button', { name: /^generate$/i }));
+    await screen.findByAltText('A neon phoenix');
+
+    rerender(page('nano-banana-3'));
+    await user.click(screen.getByRole('button', { name: /surprise me/i }));
+    expect(screen.getByAltText('A neon phoenix')).toBeInTheDocument();
+    expect(onShared).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /add to feed/i }));
+
+    await waitFor(() => expect(onShared).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(fetchSpy.mock.calls[1][1].body)).toMatchObject({
+      model: 'flux-3.1',
+      prompt: 'A neon phoenix',
+    });
+  });
+
   it('shows loading state while generating', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise(() => {}));
 

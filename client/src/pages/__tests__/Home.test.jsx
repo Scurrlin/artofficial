@@ -78,6 +78,20 @@ describe('Home', () => {
     expect(screen.getByTestId('logo-tile')).toHaveAttribute('data-logo', '/brand-logos/SC.svg');
   });
 
+  it('says the images could not load when the feed request fails, even during a search', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({ ok: false, status: 500, statusText: 'Server Error' });
+
+    render(<Home stats={null} />);
+
+    expect(await screen.findByText("Couldn't load images")).toBeInTheDocument();
+    expect(screen.getByTestId('logo-tile')).toHaveAttribute('data-logo', '/brand-logos/SC.svg');
+
+    fireEvent.change(screen.getByLabelText('Search posts'), { target: { value: 'sunset' } });
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(screen.getByText("Couldn't load images")).toBeInTheDocument();
+  });
+
   it("shows the selected model's logo when that model has no posts", async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
       ok: true,
@@ -104,6 +118,23 @@ describe('Home', () => {
     expect(screen.getAllByTestId('card')).toHaveLength(2);
     expect(await screen.findByText('No results found')).toBeInTheDocument();
     expect(screen.queryByText(/showing results for/i)).not.toBeInTheDocument();
+  });
+
+  // 600ms: the search runs before the posts arrive. 0ms: it is still waiting to run when they do.
+  it.each([600, 0])('finds matches when the search was typed %ims before the feed loaded', async (wait) => {
+    let sendPosts;
+    vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(new Promise((resolve) => {
+      sendPosts = () => resolve({ ok: true, json: () => Promise.resolve({ data: mockPosts }) });
+    }));
+
+    render(<Home stats={null} />);
+    fireEvent.change(screen.getByLabelText('Search posts'), { target: { value: 'sunset' } });
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    sendPosts();
+
+    expect(await screen.findByText(/showing results for/i)).toBeInTheDocument();
+    expect(screen.getAllByTestId('card')).toHaveLength(1);
+    expect(screen.getByAltText('A sunset over mountains')).toBeInTheDocument();
   });
 
   it('does not crash on malformed post data', async () => {
