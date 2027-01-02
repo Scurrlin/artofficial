@@ -73,13 +73,13 @@ body::before {
 }
 
 /* The top of the page's gradient, drawn at full-screen size so the two line up, under 70% white. It's solid, so
-   nothing scrolling underneath shows through. The color after it is covered, and is only there for iOS Safari,
-   which can tint its status bar from the header's background color. */
+   nothing scrolling underneath shows through. The black after it is covered, and is only there for iOS Safari,
+   which colors the strip behind the clock from the header's background color. */
 .site-header {
     background:
         linear-gradient(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.7)),
         linear-gradient(to bottom right, #6dadeb, #b98ae0, #f09898, #e8a878 90%) 0 0 / 100% 100vh no-repeat
-        rgb(255 255 255 / 0.7);
+        #000;
 }
 
 /* Stop the gradient one screen before the end of a prompt guide (the only <article>), where the guide already
