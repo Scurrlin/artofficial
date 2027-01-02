@@ -11,8 +11,7 @@ const SQUARE_SUFFIX_TEXT =
 const SQUARE_SUFFIX_JSON = '{ "aspect_ratio": "1:1" }';
 
 export function isValidModel(modelId) {
-  const config = MODEL_REGISTRY[modelId];
-  return !!config && config.generatable !== false;
+  return Object.hasOwn(MODEL_REGISTRY, modelId) && MODEL_REGISTRY[modelId].generatable !== false;
 }
 
 export async function generateImage(prompt, modelId, jsonMode = false) {
