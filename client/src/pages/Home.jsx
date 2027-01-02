@@ -96,10 +96,7 @@ const Home = ({ stats, selectedModel, onRefreshStats }) => {
       }
 
       if (!result) {
-        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/v1/post`, {
-          method: 'GET',
-          headers: { 'Content-Type': 'application/json' },
-        });
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/v1/post`);
 
         if (!response.ok) {
           throw new Error(`Error ${response.status}: ${response.statusText}`);

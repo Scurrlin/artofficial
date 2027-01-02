@@ -23,14 +23,12 @@
     <title>Art/official</title>
 
     <script>
-      var __srcsetWidths = [400, 640, 828, 1080];
+      var __srcsetWidths = [400, 640, 828, 1080, 1440];
       var __cardSizes = '(max-width: 479px) 92vw, (max-width: 639px) 45vw, (max-width: 1023px) 30vw, 22vw';
 
       // The feed only renders on the home page
       if (location.pathname === '/') {
-        window.__PREFETCH_POSTS__ = fetch('%VITE_BACKEND_URL%/api/v1/post', {
-          headers: { 'Content-Type': 'application/json' }
-        }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; });
+        window.__PREFETCH_POSTS__ = fetch('%VITE_BACKEND_URL%/api/v1/post').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; });
 
         window.__PREFETCH_POSTS__.then(function(data) {
           if (!data || !data.data || !data.data.length) return;
